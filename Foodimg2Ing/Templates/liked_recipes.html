@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liked Recipes - RecipeAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+        }
+
+        /* Header Styles */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 320px;
+            right: 0;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 22px;
+            font-weight: 700;
+            color: #10b981;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .page-title:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 30px;
+            width: 4px;
+            background: #10b981;
+            border-radius: 2px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .upgrade-btn {
+            background: linear-gradient(135deg, #10b981, #0ea371);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .upgrade-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+            color: white;
+        }
+
+        .language-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .language-selector:hover {
+            background: #f8f9fa;
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+        }
+
+        .notification-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: white;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .notification-btn:hover {
+            background: #f8f9fa;
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 12px;
+            height: 12px;
+            background: #4ECDC4;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        /* Profile Dropdown */
+        .profile-dropdown {
+            position: relative;
+        }
+
+        .profile-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #0ea371);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+            border: 2px solid white;
+        }
+
+        .profile-avatar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 280px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            border: 1px solid #e2e8f0;
+            padding: 20px 0;
+            margin-top: 12px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1001;
+        }
+
+        .dropdown-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-header {
+            padding: 0 24px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 12px;
+        }
+
+        .dropdown-user-info {
+            font-size: 14px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 24px;
+            color: #0f172a;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-radius: 8px;
+            margin: 0 8px;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(16, 185, 129, 0.08);
+            color: #10b981;
+            transform: translateX(4px);
+        }
+
+        .dropdown-item i {
+            width: 18px;
+            text-align: center;
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .dropdown-item:hover i {
+            color: #10b981;
+        }
+
+        .dropdown-item.logout {
+            color: #10b981;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 8px;
+            padding-top: 16px;
+        }
+
+        .dropdown-item.logout:hover {
+            background: rgba(255, 107, 107, 0.08);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid #e8e8e8;
+            padding: 30px 0;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.05);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 0 20px 20px;
+            border-bottom: 2px solid #e8e8e8;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #10b981;
+            margin-bottom: 5px;
+        }
+
+        .logo i {
+            color: #10b981;
+            margin-right: 10px;
+        }
+
+        .logo-subtitle {
+            color: #8A8A8A;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .sidebar-menu {
+            padding: 0 20px;
+        }
+
+        .menu-section {
+            margin-bottom: 20px;
+        }
+
+        .menu-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #292F36;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-title:hover {
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .menu-title i {
+            color: #10b981;
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .menu-title .arrow {
+            font-size: 12px;
+            color: #8A8A8A;
+            transition: transform 0.3s ease;
+        }
+
+        .menu-title.expanded .arrow {
+            transform: rotate(180deg);
+        }
+
+        .submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            margin-left: 15px;
+        }
+
+        .submenu.expanded {
+            max-height: 500px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            color: #292F36;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            background: rgba(16, 185, 129, 0.08);
+            color: #10b981;
+            transform: translateX(4px);
+        }
+
+        .menu-item.active {
+            background: rgba(16, 185, 129, 0.12);
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .menu-item i {
+            margin-right: 12px;
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .menu-item .item-name {
+            flex: 1;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 320px;
+            padding: 40px;
+            margin-top: 80px;
+        }
+
+        /* Professional Recipe Card Styles */
+        .recipe-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.1);
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            border-color: #10b981;
+        }
+
+        .recipe-header {
+            background: linear-gradient(135deg, #10b981, #0ea371);
+            color: white;
+            padding: 25px;
+            position: relative;
+        }
+
+        .recipe-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .recipe-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .recipe-content {
+            padding: 30px;
+        }
+
+        .content-section {
+            margin-bottom: 25px;
+        }
+
+        .content-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .content-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .content-title i {
+            color: #10b981;
+        }
+
+        .ingredients-list, .steps-list {
+            list-style: none;
+        }
+
+        .ingredient-item, .step-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .ingredient-item:last-child, .step-item:last-child {
+            border-bottom: none;
+        }
+
+        .ingredient-item::before {
+            content: '•';
+            color: #10b981;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .step-number {
+            background: #10b981;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .step-text {
+            flex: 1;
+        }
+
+        /* Recipe List Styles */
+        .recipe-list-item {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .recipe-list-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+            border-color: #10b981;
+        }
+
+        .recipe-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .recipe-list-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .recipe-list-meta {
+            display: flex;
+            gap: 15px;
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        .recipe-list-badge {
+            background: #e2e8f0;
+            color: #4a5568;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .recipe-list-arrow {
+            color: #718096;
+            transition: transform 0.3s ease;
+        }
+
+        .recipe-list-item.expanded .recipe-list-arrow {
+            transform: rotate(180deg);
+        }
+
+        .recipe-list-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+
+        .recipe-list-item.expanded .recipe-list-details {
+            max-height: 2000px;
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 80px 40px;
+            color: #718096;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #e2e8f0;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #4a5568;
+        }
+
+        /* Recipe Actions */
+        .recipe-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .remove-btn {
+            background: #f7fafc;
+            color: #718096;
+            border: 2px solid #e2e8f0;
+        }
+
+        .remove-btn:hover {
+            background: #fff5f5;
+            color: #e53e3e;
+            border-color: #fed7d7;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            background: #10b981;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            z-index: 10000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            background: #e53e3e;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <div class="header-logo">
+                <i class="fas fa-utensils"></i>
+                <span>RecipeAI</span>
+            </div>
+            <h1 class="page-title">Your Liked Recipes</h1>
+        </div>
+        
+        <div class="header-right">
+            <a href="#" class="upgrade-btn">
+                <i class="fas fa-star"></i>
+                Upgrade to Pro
+            </a>
+            
+            <div class="language-selector">
+                <i class="fas fa-globe"></i>
+                GB EN
+            </div>
+            
+            <div class="notification-btn">
+                <i class="fas fa-bell"></i>
+                <div class="notification-badge"></div>
+            </div>
+            
+            <!-- Profile Dropdown -->
+            <div class="profile-dropdown">
+                <div class="profile-avatar" onclick="toggleProfileDropdown()">
+                    <i class="fas fa-user"></i>
+                </div>
+                
+                <div class="dropdown-menu" id="profileDropdown">
+                    <div class="dropdown-header">
+                        <div class="dropdown-user-info">
+                            Signed in as megharishi04@gmail.com
+                        </div>
+                    </div>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-kitchen-set"></i>
+                        Kitchen
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-gear"></i>
+                        Settings
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="dropdown-item logout">
+                        <i class="fas fa-right-from-bracket"></i>
+                        Sign out
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container min-h-screen flex">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>RecipeAI
+                </div>
+                <div class="logo-subtitle">Your intelligent recipe companion</div>
+            </div>
+
+            <div class="sidebar-menu">
+                <!-- Generate Section -->
+                <div class="menu-section">
+                    <div class="menu-title" onclick="toggleSubmenu('generateSubmenu', this)">
+                        <div>
+                            <i class="fas fa-bolt"></i>
+                            Generate
+                        </div>
+                        <i class="fas fa-chevron-down arrow"></i>
+                    </div>
+                    <div class="submenu" id="generateSubmenu">
+                        <a href="{{ url_for('pantry_chef') }}" class="menu-item">
+                            <i class="fas fa-archive"></i>
+                            <span class="item-name">PantryChef</span>
+                        </a>
+                        <a href="{{ url_for('master_chef') }}" class="menu-item">
+                            <i class="fas fa-crown"></i>
+                            <span class="item-name">MasterChef</span>
+                        </a>
+                        <a href="{{ url_for('macros_chef') }}" class="menu-item">
+                            <i class="fas fa-dumbbell"></i>
+                            <span class="item-name">MacrosChef</span>
+                        </a>
+                        <a href="{{ url_for('meal_plan_chef') }}" class="menu-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span class="item-name">MealPlanChef</span>
+                        </a>
+                        <a href="{{ url_for('photo_chef') }}" class="menu-item">
+                            <i class="fas fa-camera"></i>
+                            <span class="item-name">PhotoChef</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Cookbook Section -->
+                <div class="menu-section">
+                    <div class="menu-title" onclick="toggleSubmenu('cookbookSubmenu', this)">
+                        <div>
+                            <i class="fas fa-book"></i>
+                            Cookbook
+                        </div>
+                        <i class="fas fa-chevron-down arrow"></i>
+                    </div>
+                    <div class="submenu" id="cookbookSubmenu">
+                        <a href="#" class="menu-item">
+                            <i class="fas fa-book-open"></i>
+                            <span class="item-name">Generated</span>
+                        </a>
+                        <a href="{{ url_for('liked_recipes') }}" class="menu-item active">
+                            <i class="fas fa-heart"></i>
+                            <span class="item-name">Liked</span>
+                        </a>
+                        <a href="#" class="menu-item">
+                            <i class="fas fa-download"></i>
+                            <span class="item-name">Imported</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Other Options Section -->
+                <div class="menu-section">
+                    <div class="menu-title">
+                        <div>
+                            <i class="fas fa-ellipsis-h"></i>
+                            Other Options
+                        </div>
+                    </div>
+                    <a href="#" class="menu-item">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="item-name">Shopping List</span>
+                    </a>
+                    <a href="{{ url_for('plan_summary') }}" class="menu-item">
+                        <i class="fas fa-fire"></i>
+                        <span class="item-name">Calories Plan</span>
+                    </a>
+                    <a href="#" class="menu-item">
+                        <i class="fas fa-gift"></i>
+                        <span class="item-name">Refer and Earn</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="welcome-section bg-white rounded-2xl shadow-lg p-8">
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-800 mb-2">Your Favorite Recipes</h1>
+                        <p class="text-gray-600">All your saved recipes in one place</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-emerald-500" id="recipeCount">0</div>
+                        <div class="text-gray-500 text-sm">Total Recipes</div>
+                    </div>
+                </div>
+
+                <div id="likedRecipesList">
+                    <!-- Liked recipes will be loaded here via JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Profile dropdown functionality
+        function toggleProfileDropdown() {
+            const dropdown = document.getElementById('profileDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const profileDropdown = document.querySelector('.profile-dropdown');
+            const dropdown = document.getElementById('profileDropdown');
+            
+            if (!profileDropdown.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        // Sidebar submenu functionality
+        function toggleSubmenu(submenuId, titleElement) {
+            const submenu = document.getElementById(submenuId);
+            submenu.classList.toggle('expanded');
+            titleElement.classList.toggle('expanded');
+        }
+
+        // Set active menu item
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set active menu item based on current page
+            const currentPath = window.location.pathname;
+            const menuItems = document.querySelectorAll('.menu-item');
+            
+            menuItems.forEach(item => {
+                if (item.getAttribute('href') === currentPath) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Expand submenus that contain active items
+            const activeItem = document.querySelector('.menu-item.active');
+            if (activeItem) {
+                const submenu = activeItem.closest('.submenu');
+                if (submenu) {
+                    submenu.classList.add('expanded');
+                    const title = submenu.previousElementSibling;
+                    if (title) {
+                        title.classList.add('expanded');
+                    }
+                }
+            }
+        });
+
+        // Toast notification function
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.toggle('error', isError);
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Download recipe function
+        function downloadRecipe(recipe) {
+            const recipeContent = `
+RECIPE: ${recipe.title}
+
+INGREDIENTS:
+${recipe.ingredients.map(ing => `• ${ing}`).join('\n')}
+
+INSTRUCTIONS:
+${recipe.instructions.map((step, index) => `${index + 1}. ${step}`).join('\n')}
+
+---
+Generated by RecipeAI | Saved on: ${new Date(recipe.timestamp).toLocaleDateString()}
+            `.trim();
+            
+            const blob = new Blob([recipeContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${recipe.title.replace(/\s+/g, '_')}_recipe.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('Recipe downloaded successfully!');
+        }
+
+        // Remove recipe function
+        function removeRecipe(recipeTitle, element) {
+            if (confirm('Are you sure you want to remove this recipe from your favorites?')) {
+                const likedRecipes = JSON.parse(localStorage.getItem('likedRecipes') || '[]');
+                const updatedRecipes = likedRecipes.filter(recipe => recipe.title !== recipeTitle);
+                localStorage.setItem('likedRecipes', JSON.stringify(updatedRecipes));
+                
+                // Remove the element from DOM
+                element.closest('.recipe-list-item').remove();
+                
+                // Update count
+                updateRecipeCount();
+                
+                showToast('Recipe removed from favorites');
+                
+                // If no recipes left, show empty state
+                if (updatedRecipes.length === 0) {
+                    showEmptyState();
+                }
+            }
+        }
+
+        // Toggle recipe details
+        function toggleRecipeDetails(element) {
+            const listItem = element.closest('.recipe-list-item');
+            listItem.classList.toggle('expanded');
+        }
+
+        // Update recipe count
+        function updateRecipeCount() {
+            const likedRecipes = JSON.parse(localStorage.getItem('likedRecipes') || '[]');
+            document.getElementById('recipeCount').textContent = likedRecipes.length;
+        }
+
+        // Show empty state
+        function showEmptyState() {
+            const container = document.getElementById('likedRecipesList');
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-heart"></i>
+                    <h3>No Liked Recipes Yet</h3>
+                    <p>Start exploring recipes and click the heart icon to save your favorites!</p>
+                    <div class="mt-6">
+                        <a href="{{ url_for('pantry_chef') }}" class="inline-flex items-center gap-2 bg-emerald-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-emerald-600 transition-colors">
+                            <i class="fas fa-utensils"></i>
+                            Explore Recipes
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Load liked recipes from localStorage
+        document.addEventListener('DOMContentLoaded', function() {
+            const likedRecipes = JSON.parse(localStorage.getItem('likedRecipes') || '[]');
+            const container = document.getElementById('likedRecipesList');
+            
+            updateRecipeCount();
+            
+            if (likedRecipes.length === 0) {
+                showEmptyState();
+            } else {
+                container.innerHTML = likedRecipes.map(recipe => `
+                    <div class="recipe-list-item" onclick="toggleRecipeDetails(this)">
+                        <div class="recipe-list-header">
+                            <div class="flex-1">
+                                <div class="recipe-list-title">${recipe.title}</div>
+                                <div class="recipe-list-meta mt-2">
+                                    <span class="flex items-center gap-1">
+                                        <i class="fas fa-utensils text-xs"></i>
+                                        ${recipe.mealType || 'General'}
+                                    </span>
+                                    <span class="flex items-center gap-1">
+                                        <i class="far fa-clock text-xs"></i>
+                                        ${new Date(recipe.timestamp).toLocaleDateString()}
+                                    </span>
+                                    <span class="recipe-list-badge">
+                                        ${recipe.ingredients.length} ingredients
+                                    </span>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-down recipe-list-arrow text-lg"></i>
+                        </div>
+                        
+                        <div class="recipe-list-details mt-6">
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                <!-- Ingredients Section -->
+                                <div class="content-section">
+                                    <h4 class="content-title">
+                                        <i class="fas fa-list-ul"></i>
+                                        Ingredients
+                                    </h4>
+                                    <ul class="ingredients-list">
+                                        ${recipe.ingredients.map(ing => `<li class="ingredient-item">${ing}</li>`).join('')}
+                                    </ul>
+                                </div>
+                                
+                                <!-- Instructions Section -->
+                                <div class="content-section">
+                                    <h4 class="content-title">
+                                        <i class="fas fa-list-ol"></i>
+                                        Instructions
+                                    </h4>
+                                    <ol class="steps-list">
+                                        ${recipe.instructions.map((step, index) => `
+                                            <li class="step-item">
+                                                <span class="step-number">${index + 1}</span>
+                                                <span class="step-text">${step}</span>
+                                            </li>
+                                        `).join('')}
+                                    </ol>
+                                </div>
+                            </div>
+
+                            <!-- Recipe Actions -->
+                            <div class="recipe-actions">
+                                <button class="action-btn download-btn" onclick="event.stopPropagation(); downloadRecipe(${JSON.stringify(recipe).replace(/"/g, '&quot;')})">
+                                    <i class="fas fa-download"></i>
+                                    Download Recipe
+                                </button>
+                                <button class="action-btn remove-btn" onclick="event.stopPropagation(); removeRecipe('${recipe.title}', this)">
+                                    <i class="fas fa-trash"></i>
+                                    Remove from Favorites
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        });
+
+        // Add keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                // Collapse all expanded recipes when Escape is pressed
+                document.querySelectorAll('.recipe-list-item.expanded').forEach(item => {
+                    item.classList.remove('expanded');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

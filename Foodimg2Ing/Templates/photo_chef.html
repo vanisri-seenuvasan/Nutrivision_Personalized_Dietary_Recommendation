@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecipeAI - PhotoChef</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #DFF5E3 0%, #F8FFF8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in-right {
+            animation: slideInRight 0.5s ease-in-out;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .bounce {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .progress-bar {
+            width: 0%;
+            transition: width 3s ease-in-out;
+        }
+
+        .progress-bar.active {
+            width: 100%;
+        }
+
+        .recipe-card {
+            transition: all 0.3s ease;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .animate-shimmer {
+            animation: shimmer 2s infinite;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .upload-area {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        /* Recipe Actions */
+        .recipe-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .like-btn {
+            background: #f7fafc;
+            color: #718096;
+            border: 2px solid #e2e8f0;
+        }
+
+        .like-btn:hover {
+            background: #fff5f5;
+            color: #e53e3e;
+            border-color: #fed7d7;
+        }
+
+        .like-btn.liked {
+            background: #fff5f5;
+            color: #e53e3e;
+            border-color: #fed7d7;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            background: #10B981;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            z-index: 10000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            background: #e53e3e;
+        }
+
+        /* New UI Elements */
+        .chat-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .chat-bubble {
+            padding: 20px 25px;
+            border-radius: 24px;
+            margin-bottom: 20px;
+            max-width: 80%;
+            position: relative;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .bot-bubble {
+            background: white;
+            border-top-left-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            align-self: flex-start;
+        }
+
+        .user-bubble {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+            border-top-right-radius: 8px;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .option-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .chip {
+            background: white;
+            border: 2px solid #E2E8F0;
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chip:hover {
+            border-color: #10B981;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+        }
+
+        .chip.selected {
+            background: #10B981;
+            color: white;
+            border-color: #10B981;
+        }
+
+        .input-pill {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 50px;
+            padding: 15px 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+            max-width: 500px;
+        }
+
+        .input-pill i {
+            color: #10B981;
+            margin-right: 10px;
+            font-size: 1.1rem;
+        }
+
+        .input-pill input {
+            border: none;
+            outline: none;
+            flex: 1;
+            font-size: 1rem;
+            background: transparent;
+        }
+
+        .glow-button {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+            margin-top: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glow-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(16, 185, 129, 0.6);
+        }
+
+        .glow-button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.5s;
+        }
+
+        .glow-button:hover::after {
+            left: 100%;
+        }
+
+        .floating-element {
+            position: absolute;
+            animation: float 6s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        .chef-mascot {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        .chef-mascot:hover {
+            transform: scale(1.1);
+        }
+
+        .chef-mascot i {
+            font-size: 2rem;
+            color: #10B981;
+        }
+
+        .tooltip {
+            position: absolute;
+            bottom: 100%;
+            right: 0;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 250px;
+            margin-bottom: 15px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .chef-mascot:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 24px;
+            border-top-left-radius: 8px;
+            width: fit-content;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #10B981;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        /* Photo Upload Styles */
+        .photo-upload-group {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin: 15px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border: 2px solid #E2E8F0;
+            transition: all 0.3s ease;
+        }
+
+        .photo-upload-group:hover {
+            border-color: #10B981;
+            transform: translateY(-2px);
+        }
+
+        .upload-option {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-option:hover {
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .upload-option:last-child {
+            margin-bottom: 0;
+        }
+
+        .upload-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            background: #10B981;
+            color: white;
+        }
+
+        .upload-content {
+            flex: 1;
+        }
+
+        .upload-content label {
+            display: block;
+            font-weight: 600;
+            color: #1E293B;
+            margin-bottom: 5px;
+        }
+
+        .upload-content p {
+            font-size: 0.9rem;
+            color: #64748B;
+        }
+
+        /* Image Preview */
+        .image-preview {
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+
+        .image-preview:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Loading Animation Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-emoji text-7xl mb-8 bounce">📸</div>
+        <div class="loading-text text-3xl font-bold text-gray-800 mb-10 text-center fade-in">Analyzing Your Food Image ✨</div>
+        <div class="progress-container w-4/5 max-w-md bg-gray-200 rounded-full h-4 overflow-hidden shadow-inner">
+            <div class="progress-bar h-full bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full transition-all duration-3000 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full animate-shimmer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Header -->
+    <div class="header fixed top-0 left-80 right-0 h-20 bg-white/95 backdrop-blur-lg border-b border-gray-200 flex items-center justify-between px-10 z-50 shadow-sm">
+        <div class="header-left flex items-center gap-8">
+            <div class="header-logo flex items-center gap-2 text-xl font-bold text-emerald-500 px-4 py-2 bg-white/90 rounded-xl shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+                <i class="fas fa-utensils text-emerald-500"></i>
+                <span>RecipeAI</span>
+            </div>
+            <h1 class="page-title text-2xl font-bold text-gray-800 relative pl-5">PhotoChef</h1>
+        </div>
+        
+        <div class="header-right flex items-center gap-4">
+            <a href="#" class="upgrade-btn bg-gradient-to-r from-emerald-500 to-emerald-600 text-white border-none py-3 px-6 rounded-xl font-semibold text-sm cursor-pointer transition-all duration-300 no-underline flex items-center gap-2 shadow-lg shadow-emerald-500/30 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-500/40">
+                <i class="fas fa-star"></i>
+                Upgrade to Pro
+            </a>
+            
+            <div class="language-selector flex items-center gap-2 py-2.5 px-4 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-600 cursor-pointer transition-all duration-300 hover:bg-gray-50 hover:-translate-y-0.5 hover:shadow-md">
+                <i class="fas fa-globe"></i>
+                GB EN
+            </div>
+            
+            <div class="notification-btn w-11 h-11 rounded-full bg-white border border-gray-300 flex items-center justify-center text-gray-600 cursor-pointer transition-all duration-300 relative hover:bg-gray-50 hover:-translate-y-0.5 hover:shadow-md">
+                <i class="fas fa-bell"></i>
+                <div class="notification-badge absolute -top-1 -right-1 w-3 h-3 bg-teal-400 rounded-full border-2 border-white"></div>
+            </div>
+            
+            <!-- Profile Dropdown -->
+            <div class="profile-dropdown relative">
+                <div class="profile-avatar w-11 h-11 rounded-full bg-gradient-to-r from-emerald-500 to-emerald-600 flex items-center justify-center text-white font-semibold text-lg cursor-pointer transition-all duration-300 shadow-lg shadow-emerald-500/30 border-2 border-white overflow-hidden hover:scale-105 hover:shadow-xl hover:shadow-emerald-500/40" onclick="toggleProfileDropdown()">
+                    <i class="fas fa-user"></i>
+                </div>
+                
+                <div class="dropdown-menu absolute top-full right-0 w-72 bg-white rounded-2xl shadow-2xl border border-gray-200 py-5 mt-3 opacity-0 invisible -translate-y-2.5 transition-all duration-300 z-50" id="profileDropdown">
+                    <div class="dropdown-header px-6 pb-4 border-b border-gray-200 mb-3">
+                        <div class="dropdown-user-info text-sm text-gray-600 font-medium leading-relaxed">
+                            Signed in as megharishi04@gmail.com
+                        </div>
+                    </div>
+                    <a href="#" class="dropdown-item flex items-center gap-3.5 py-3.5 px-6 text-gray-800 no-underline text-sm font-medium transition-all duration-300 cursor-pointer rounded-lg mx-2 hover:bg-emerald-50 hover:text-emerald-600 hover:translate-x-1">
+                        <i class="fas fa-kitchen-set w-4.5 text-center text-gray-500 text-base"></i>
+                        Kitchen
+                    </a>
+                    <a href="#" class="dropdown-item flex items-center gap-3.5 py-3.5 px-6 text-gray-800 no-underline text-sm font-medium transition-all duration-300 cursor-pointer rounded-lg mx-2 hover:bg-emerald-50 hover:text-emerald-600 hover:translate-x-1">
+                        <i class="fas fa-gear w-4.5 text-center text-gray-500 text-base"></i>
+                        Settings
+                    </a>
+                    <div class="dropdown-item flex items-center gap-3.5 py-3.5 px-6 text-gray-800 no-underline text-sm font-medium transition-all duration-300 cursor-pointer rounded-lg mx-2 hover:bg-emerald-50 hover:text-emerald-600" onclick="toggleThemeSubmenu()">
+                        <i class="fas fa-wand-magic-sparkles w-4.5 text-center text-gray-500 text-base"></i>
+                        Theme
+                        <i class="fas fa-chevron-right ml-auto transition-transform duration-300" id="themeArrow"></i>
+                    </div>
+                    <div class="theme-submenu max-h-0 overflow-hidden transition-all duration-300 ml-6" id="themeSubmenu">
+                        <div class="theme-option py-2.5 px-4 flex items-center gap-3 cursor-pointer rounded-lg my-1 transition-all duration-200 active:bg-emerald-100 active:text-emerald-600 active:font-medium" onclick="setTheme('light')">
+                            <i class="fas fa-sun"></i>
+                            Light
+                        </div>
+                        <div class="theme-option py-2.5 px-4 flex items-center gap-3 cursor-pointer rounded-lg my-1 transition-all duration-200" onclick="setTheme('dark')">
+                            <i class="fas fa-moon"></i>
+                            Dark
+                        </div>
+                        <div class="theme-option py-2.5 px-4 flex items-center gap-3 cursor-pointer rounded-lg my-1 transition-all duration-200" onclick="setTheme('system')">
+                            <i class="fas fa-desktop"></i>
+                            System
+                        </div>
+                    </div>
+                    <a href="{{ url_for('logout') }}" class="dropdown-item logout flex items-center gap-3.5 py-4 px-6 text-emerald-500 no-underline text-sm font-medium transition-all duration-300 cursor-pointer rounded-lg mx-2 border-t border-gray-200 mt-2 hover:bg-red-50 hover:text-emerald-600">
+                        <i class="fas fa-right-from-bracket w-4.5 text-center text-emerald-500 text-base"></i>
+                        Sign out
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container min-h-screen flex pt-20">
+        <!-- Sidebar -->
+        <div class="sidebar w-80 bg-white border-r border-gray-200 py-8 shadow-lg fixed h-screen overflow-y-auto top-0 z-40">
+            <div class="sidebar-header text-center mb-8 px-5 pb-5 border-b-2 border-gray-200">
+                <div class="logo text-2xl font-bold text-emerald-500 mb-1">
+                    <i class="fas fa-utensils text-emerald-500 mr-2"></i>RecipeAI
+                </div>
+                <div class="logo-subtitle text-gray-500 text-sm font-normal">Your intelligent recipe companion</div>
+            </div>
+
+            <div class="sidebar-menu px-5">
+                <!-- Generate Section -->
+                <div class="menu-section mb-5">
+                    <div class="menu-title text-base font-semibold text-gray-800 mb-4 flex items-center justify-between cursor-pointer py-2.5 px-3.5 rounded-xl transition-all duration-300 hover:bg-emerald-50" onclick="toggleSubmenu('generateSubmenu', this)">
+                        <div class="flex items-center">
+                            <i class="fas fa-bolt text-emerald-500 mr-2.5 text-lg"></i>
+                            Generate
+                        </div>
+                        <i class="fas fa-chevron-down arrow text-xs text-gray-500 transition-transform duration-300"></i>
+                    </div>
+                    <div class="submenu max-h-0 overflow-hidden transition-all duration-300 ml-3" id="generateSubmenu">
+                        <a href="{{ url_for('pantry_chef') }}" class="menu-item flex items-center py-3 px-3.5 mb-2 rounded-xl text-gray-800 no-underline font-medium transition-all duration-300 relative cursor-pointer hover:bg-emerald-100 hover:text-emerald-600 hover:translate-x-1">
+                            <i class="fas fa-archive mr-3 text-lg w-6 text-center"></i>
+                            <span class="item-name flex-1">PantryChef</span>
+                        </a>
+                        <a href="{{ url_for('master_chef') }}" class="menu-item flex items-center py-3 px-3.5 mb-2 rounded-xl text-gray-800 no-underline font-medium transition-all duration-300 relative cursor-pointer hover:bg-emerald-100 hover:text-emerald-600 hover:translate-x-1">
+                            <i class="fas fa-crown mr-3 text-lg w-6 text-center"></i>
+                            <span class="item-name flex-1">MasterChef</span>
+                        </a>
+                        <a href="{{ url_for('macros_chef') }}" class="menu-item flex items-center py-3 px-3.5 mb-2 rounded-xl text-gray-800 no-underline font-medium transition-all duration-300 relative cursor-pointer hover:bg-emerald-100 hover:text-emerald-600 hover:translate-x-1">
+                            <i class="fas fa-dumbbell mr-3 text-lg w-6 text-center"></i>
+                            <span class="item-name flex-1">MacrosChef</span>
+                        </a>
+                        <a href="{{ url_for('meal_plan_chef') }}" class="menu-item flex items-center py-3 px-3.5 mb-2 rounded-xl text-gray-800 no-underline font-medium transition-all duration-300 relative cursor-pointer hover:bg-emerald-100 hover:text-emerald-600 hover:translate-x-1">
+                            <i class="fas fa-calendar-alt mr-3 text-lg w-6 text-center"></i>
+                            <span class="item-name flex-1">MealPlanChef</span>
+                        </a>
+                        <a href="{{ url_for('photo_chef') }}" class="menu-item active flex items-center py-3 px-3.5 mb-2 rounded-xl text-emerald-600 no-underline font-semibold transition-all duration-300 relative cursor-pointer bg-emerald-100 hover:translate-x-1">
+                            <i class="fas fa-camera mr-3 text-lg w-6 text-center"></i>
+                            <span class="item-name flex-1">PhotoChef</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Cookbook Section -->
+                <div class="menu-section mb-5">
+                    <div class="menu-title text-base font-semibold text-gray-800 mb-4 flex items-center justify-between cursor-pointer py-2.5 px-3.5 rounded-xl transition-all duration-300 hover:bg-emerald-50" onclick="toggleSubmenu('cookbookSubmenu', this)">
+                        <div class="flex items-center">
+                            <i class="fas fa-book text-emerald-500 mr-2.5 text-lg"></i>
+                            Cookbook
+                        </div>
+                        <i class="fas fa-chevron-down arrow text-xs text-gray-500 transition-transform duration-300"></i>
+                    </div>
+                    <div class="submenu max-h-0 overflow-hidden transition-all duration-300 ml-3" id="cookbookSubmenu">
+                        <a href="#" class="menu-item flex items-center py-3 px-3.5 mb-2 rounded-xl text-gray-800 no-underline font-medium transition-all duration-300 relative cursor-pointer hover:bg-emerald-100 hover:text-emerald-600 hover:translate-x-1">
+                            <i class="fas fa-book-open mr-3 text-lg w-6 text-center"></i>
+                            <span class="item-name flex-1">Generated</span>
+                        </a>
+                        <a href="{{ url_for('liked_recipes') }}" class="menu-item flex items-center py-3 px-3.5 mb-2 rounded-xl text-gray-800 no-underline font-medium transition-all duration-300 relative cursor-pointer hover:bg-emerald-100 hover:text-emerald-600 hover:translate-x-1">
+                            <i class="fas fa-heart mr-3 text-lg w-6 text-center"></i>
+                            <span class="item-name flex-1">Liked</span>
+                        </a>
+                        <a href="#" class="menu-item flex items-center py-3 px-3.5 mb-2 rounded-xl text-gray-800 no-underline font-medium transition-all duration-300 relative cursor-pointer hover:bg-emerald-100 hover:text-emerald-600 hover:translate-x-1">
+                            <i class="fas fa-download mr-3 text-lg w-6 text-center"></i>
+                            <span class="item-name flex-1">Imported</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Other Options Section -->
+                <div class="menu-section">
+                    <div class="menu-title text-base font-semibold text-gray-800 mb-4 flex items-center py-2.5 px-3.5 rounded-xl transition-all duration-300">
+                        <div class="flex items-center">
+                            <i class="fas fa-ellipsis-h text-emerald-500 mr-2.5 text-lg"></i>
+                            Other Options
+                        </div>
+                    </div>
+                    <a href="#" class="menu-item flex items-center py-3 px-3.5 mb-2 rounded-xl text-gray-800 no-underline font-medium transition-all duration-300 relative cursor-pointer hover:bg-emerald-100 hover:text-emerald-600 hover:translate-x-1">
+                        <i class="fas fa-shopping-cart mr-3 text-lg w-6 text-center"></i>
+                        <span class="item-name flex-1">Shopping List</span>
+                    </a>
+                    <a href="{{ url_for('plan_summary') }}" class="menu-item flex items-center py-3 px-3.5 mb-2 rounded-xl text-gray-800 no-underline font-medium transition-all duration-300 relative cursor-pointer hover:bg-emerald-100 hover:text-emerald-600 hover:translate-x-1">
+                        <i class="fas fa-fire mr-3 text-lg w-6 text-center"></i>
+                        <span class="item-name flex-1">Calories Plan</span>
+                    </a>
+                    <a href="#" class="menu-item flex items-center py-3 px-3.5 mb-2 rounded-xl text-gray-800 no-underline font-medium transition-all duration-300 relative cursor-pointer hover:bg-emerald-100 hover:text-emerald-600 hover:translate-x-1">
+                        <i class="fas fa-gift mr-3 text-lg w-6 text-center"></i>
+                        <span class="item-name flex-1">Refer and Earn</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content flex-1 ml-80 p-10 mt-5">
+            <!-- Screen 1: Conversational Upload -->
+            <div id="screen1" class="screen active">
+                <div class="chat-container">
+                    <!-- Floating Background Elements -->
+                    <div class="floating-element" style="top: 10%; left: 5%; font-size: 3rem;">📸</div>
+                    <div class="floating-element" style="top: 15%; right: 8%; font-size: 3rem;">🍽️</div>
+                    <div class="floating-element" style="bottom: 20%; left: 7%; font-size: 3rem;">🥘</div>
+                    <div class="floating-element" style="bottom: 15%; right: 5%; font-size: 3rem;">✨</div>
+                    
+                    <!-- Chat Flow -->
+                    <div class="chat-bubble bot-bubble">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center">
+                                <i class="fas fa-camera text-emerald-500"></i>
+                            </div>
+                            <span class="font-semibold text-emerald-600">PhotoChef</span>
+                        </div>
+                        <p class="text-lg">📸 Snap a photo, get a recipe!</p>
+                        <p class="text-sm text-gray-500 mt-2">Upload a food image and I'll identify it and provide you with the perfect recipe.</p>
+                    </div>
+                    
+                    <div class="chat-bubble bot-bubble">
+                        <p class="text-lg">🖼️ How would you like to upload your food photo?</p>
+                        
+                        <!-- Upload Options -->
+                        <div class="photo-upload-group">
+                            <div class="upload-option" onclick="triggerFileUpload('id_image')">
+                                <div class="upload-icon">
+                                    <i class="fas fa-upload"></i>
+                                </div>
+                                <div class="upload-content">
+                                    <label>Upload from Device</label>
+                                    <p>Choose an image from your computer or phone</p>
+                                </div>
+                            </div>
+                            
+                            <div class="upload-option" onclick="triggerFileUpload('cap_image')">
+                                <div class="upload-icon">
+                                    <i class="fas fa-camera"></i>
+                                </div>
+                                <div class="upload-content">
+                                    <label>Take a Photo</label>
+                                    <p>Use your camera to capture a fresh image</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Image Preview Section -->
+                    <div class="chat-bubble bot-bubble" id="previewSection" style="display: none;">
+                        <p class="text-lg">👀 Here's your food image</p>
+                        
+                        <div class="image-preview">
+                            <img id="up-image" class="max-w-full rounded-2xl" src="{{ uploaded_image if uploaded_image else '' }}">
+                        </div>
+                        
+                        <div class="flex gap-4 mt-4">
+                            <button class="bg-emerald-500 text-white py-3 px-6 rounded-xl font-medium transition-all duration-300 hover:bg-emerald-600 hover:-translate-y-1" onclick="changeImage()">
+                                <i class="fas fa-sync-alt mr-2"></i> Change Image
+                            </button>
+                            <button class="glow-button" id="generateBtn" style="display: none;">
+                                <i class="fas fa-magic"></i> Identify & Generate Recipe
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hidden form for submission -->
+                <form method="post" enctype="multipart/form-data" id="photoForm" action="{{ url_for('photo_chef') }}" style="display: none;">
+                    <input type="file" name="image" accept="image/*" id="id_image" onchange="handleImageUpload(this.files[0])">
+                    <input type="file" name="image" accept="image/*" capture="environment" id="cap_image" onchange="handleImageUpload(this.files[0])">
+                    <button type="submit" id="submitBtn"></button>
+                </form>
+            </div>
+
+            <!-- Screen 2: Results Display -->
+            <div id="screen2" class="screen">
+                {% if recipe_list_to_return %}
+                <div class="recipe-section">
+                    <div class="text-center mb-10">
+                        <h1 class="text-4xl font-bold text-gray-800 mb-4">Recipe Matches</h1>
+                        <p class="text-xl text-gray-600">Here are some possible matches for your food image</p>
+                    </div>
+
+                    <!-- Recipe Cards -->
+                    <div class="space-y-8">
+                        {% for x in recipe_list_to_return %}
+                        <div class="recipe-card bg-white border border-gray-200 rounded-2xl shadow-md overflow-hidden p-6" data-recipe-id="recipe-{{ loop.index }}">
+                            <h2 class="recipe_name text-2xl font-bold text-gray-800 mb-4 text-center">{{ x[0] }}</h2>
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                                        <i class="fas fa-list text-emerald-500"></i> Ingredients
+                                    </h4>
+                                    <div class="bg-gray-50 p-4 rounded-xl border-l-4 border-emerald-500 text-gray-700 leading-relaxed">
+                                        {{ x[2] }}
+                                    </div>
+                                    <p class="mt-3 text-gray-700"><strong class="text-emerald-600">Cooking Time:</strong> {{ x[3] }}</p>
+                                </div>
+                                <div>
+                                    <h4 class="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                                        <i class="fas fa-route text-emerald-500"></i> Directions
+                                    </h4>
+                                    <div class="bg-gray-50 p-4 rounded-xl border-l-4 border-emerald-500 text-gray-700 leading-relaxed">
+                                        {{ x[4] }}
+                                    </div>
+                                    {% if x[5] %}
+                                    <div class="bg-gray-50 p-4 rounded-xl border-l-4 border-emerald-500 text-gray-700 leading-relaxed mt-3">
+                                        {{ x[5] }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Recipe Actions -->
+                            <div class="recipe-actions">
+                                <button class="action-btn download-btn" onclick="downloadRecipe('{{ x[0] }}', {{ loop.index }})">
+                                    <i class="fas fa-download"></i>
+                                    Download Recipe
+                                </button>
+                                <button class="action-btn like-btn" id="likeBtn-{{ loop.index }}" onclick="toggleLike('{{ x[0] }}', {{ loop.index }})">
+                                    <i class="far fa-heart"></i>
+                                    Like Recipe
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Show More Button -->
+                    <div class="text-center mt-8">
+                        <button class="bg-emerald-500 text-white py-3 px-6 rounded-xl font-medium transition-all duration-300 hover:bg-emerald-600 hover:-translate-y-1" onclick="display_more()">
+                            Can't find what you're looking for? Click here to see more
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Extra Results (Hidden by default) -->
+                {% if similar_recipe_list %}
+                <div class="recipe-section mt-12" id="extra_results" style="display: none;">
+                    <div class="text-center mb-10">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-4">Additional Recipe Matches</h2>
+                    </div>
+
+                    <div class="space-y-8">
+                        {% for x in similar_recipe_list %}
+                        <div class="recipe-card bg-white border border-gray-200 rounded-2xl shadow-md overflow-hidden p-6" data-recipe-id="extra-recipe-{{ loop.index }}">
+                            <h2 class="recipe_name text-2xl font-bold text-gray-800 mb-4 text-center">{{ x[0] }}</h2>
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                                        <i class="fas fa-list text-emerald-500"></i> Ingredients
+                                    </h4>
+                                    <div class="bg-gray-50 p-4 rounded-xl border-l-4 border-emerald-500 text-gray-700 leading-relaxed">
+                                        {{ x[2] }}
+                                    </div>
+                                    <p class="mt-3 text-gray-700"><strong class="text-emerald-600">Cooking Time:</strong> {{ x[3] }}</p>
+                                </div>
+                                <div>
+                                    <h4 class="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                                        <i class="fas fa-route text-emerald-500"></i> Directions
+                                    </h4>
+                                    <div class="bg-gray-50 p-4 rounded-xl border-l-4 border-emerald-500 text-gray-700 leading-relaxed">
+                                        {{ x[4] }}
+                                    </div>
+                                    {% if x[5] %}
+                                    <div class="bg-gray-50 p-4 rounded-xl border-l-4 border-emerald-500 text-gray-700 leading-relaxed mt-3">
+                                        {{ x[5] }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Recipe Actions -->
+                            <div class="recipe-actions">
+                                <button class="action-btn download-btn" onclick="downloadRecipe('{{ x[0] }}', {{ loop.index }}, 'extra')">
+                                    <i class="fas fa-download"></i>
+                                    Download Recipe
+                                </button>
+                                <button class="action-btn like-btn" id="likeBtn-extra-{{ loop.index }}" onclick="toggleLike('{{ x[0] }}', {{ loop.index }}, 'extra')">
+                                    <i class="far fa-heart"></i>
+                                    Like Recipe
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Generate New Recipe Button -->
+                <div class="text-center mt-12">
+                    <button id="generateNewRecipe" class="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white border-none py-4 px-10 rounded-xl text-lg font-semibold cursor-pointer transition-all duration-300 shadow-lg shadow-emerald-500/30 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-500/40">
+                        <i class="fas fa-plus mr-2"></i> Analyze New Image
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chef Mascot -->
+    <div class="chef-mascot">
+        <i class="fas fa-camera"></i>
+        <div class="tooltip">
+            <p class="text-sm font-medium text-gray-800 mb-2">Photo Tip:</p>
+            <p class="text-xs text-gray-600">For best results, take clear, well-lit photos of your food with minimal background clutter.</p>
+        </div>
+    </div>
+
+    <script>
+        // Profile dropdown functionality
+        function toggleProfileDropdown() {
+            const dropdown = document.getElementById('profileDropdown');
+            dropdown.classList.toggle('opacity-0');
+            dropdown.classList.toggle('invisible');
+            dropdown.classList.toggle('-translate-y-2.5');
+            dropdown.classList.toggle('opacity-100');
+            dropdown.classList.toggle('visible');
+            dropdown.classList.toggle('translate-y-0');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const profileDropdown = document.querySelector('.profile-dropdown');
+            const dropdown = document.getElementById('profileDropdown');
+            
+            if (!profileDropdown.contains(event.target)) {
+                dropdown.classList.add('opacity-0', 'invisible', '-translate-y-2.5');
+                dropdown.classList.remove('opacity-100', 'visible', 'translate-y-0');
+            }
+        });
+
+        // Theme submenu functionality
+        function toggleThemeSubmenu() {
+            const submenu = document.getElementById('themeSubmenu');
+            const arrow = document.getElementById('themeArrow');
+            
+            if (submenu.classList.contains('max-h-0')) {
+                submenu.classList.remove('max-h-0');
+                submenu.classList.add('max-h-40');
+                arrow.classList.remove('fa-chevron-right');
+                arrow.classList.add('fa-chevron-down');
+            } else {
+                submenu.classList.add('max-h-0');
+                submenu.classList.remove('max-h-40');
+                arrow.classList.add('fa-chevron-right');
+                arrow.classList.remove('fa-chevron-down');
+            }
+        }
+
+        // Set theme function
+        function setTheme(theme) {
+            // Remove active class from all theme options
+            document.querySelectorAll('.theme-option').forEach(option => {
+                option.classList.remove('active:bg-emerald-100', 'active:text-emerald-600', 'active:font-medium');
+            });
+            
+            // Add active class to selected theme option
+            event.target.classList.add('active:bg-emerald-100', 'active:text-emerald-600', 'active:font-medium');
+            
+            // Apply theme logic here
+            console.log('Theme set to:', theme);
+        }
+
+        // Sidebar submenu functionality
+        function toggleSubmenu(submenuId, titleElement) {
+            const submenu = document.getElementById(submenuId);
+            const arrow = titleElement.querySelector('.arrow');
+            
+            if (submenu.classList.contains('max-h-0')) {
+                submenu.classList.remove('max-h-0');
+                submenu.classList.add('max-h-96');
+                titleElement.classList.add('expanded');
+                arrow.style.transform = 'rotate(180deg)';
+            } else {
+                submenu.classList.add('max-h-0');
+                submenu.classList.remove('max-h-96');
+                titleElement.classList.remove('expanded');
+                arrow.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // Toast notification function
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.toggle('error', isError);
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Download recipe function
+        function downloadRecipe(recipeTitle, recipeIndex, type = 'main') {
+            const recipeCard = document.querySelector(`[data-recipe-id="${type === 'extra' ? 'extra-' : ''}recipe-${recipeIndex}"]`);
+            const ingredients = recipeCard.querySelector('.bg-gray-50:nth-child(2)').textContent.trim();
+            const instructions = recipeCard.querySelector('.bg-gray-50:nth-child(4)').textContent.trim();
+            const cookingTime = recipeCard.querySelector('p').textContent.replace('Cooking Time:', '').trim();
+            
+            const recipeContent = `
+RECIPE: ${recipeTitle}
+
+COOKING TIME: ${cookingTime}
+
+INGREDIENTS:
+${ingredients}
+
+INSTRUCTIONS:
+${instructions}
+
+---
+Generated by RecipeAI - PhotoChef
+            `.trim();
+            
+            const blob = new Blob([recipeContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${recipeTitle.replace(/\s+/g, '_')}_recipe.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('Recipe downloaded successfully!');
+        }
+
+        // Like recipe function
+        function toggleLike(recipeTitle, recipeIndex, type = 'main') {
+            const likeBtn = document.getElementById(`likeBtn-${type === 'extra' ? 'extra-' : ''}${recipeIndex}`);
+            const isLiked = likeBtn.classList.contains('liked');
+            const recipeCard = document.querySelector(`[data-recipe-id="${type === 'extra' ? 'extra-' : ''}recipe-${recipeIndex}"]`);
+            
+            if (!isLiked) {
+                // Like the recipe
+                likeBtn.classList.add('liked');
+                likeBtn.innerHTML = '<i class="fas fa-heart"></i> Liked';
+                
+                // Save to localStorage
+                const likedRecipes = JSON.parse(localStorage.getItem('likedRecipes') || '[]');
+                const currentRecipe = {
+                    id: Date.now().toString() + '-' + recipeIndex + (type === 'extra' ? '-extra' : ''),
+                    title: recipeTitle,
+                    ingredients: recipeCard.querySelector('.bg-gray-50:nth-child(2)').textContent.trim(),
+                    instructions: recipeCard.querySelector('.bg-gray-50:nth-child(4)').textContent.trim(),
+                    cookingTime: recipeCard.querySelector('p').textContent.replace('Cooking Time:', '').trim(),
+                    recipeType: 'photochef',
+                    timestamp: new Date().toISOString(),
+                    source: 'photochef'
+                };
+                
+                // Check if recipe already exists
+                const existingIndex = likedRecipes.findIndex(recipe => 
+                    recipe.title.trim().toLowerCase() === currentRecipe.title.trim().toLowerCase()
+                );
+                if (existingIndex === -1) {
+                    likedRecipes.push(currentRecipe);
+                    localStorage.setItem('likedRecipes', JSON.stringify(likedRecipes));
+                    showToast('Recipe added to your favorites!');
+                } else {
+                    showToast('Recipe already in favorites!');
+                }
+                
+            } else {
+                // Unlike the recipe
+                likeBtn.classList.remove('liked');
+                likeBtn.innerHTML = '<i class="far fa-heart"></i> Like Recipe';
+                
+                // Remove from localStorage
+                const likedRecipes = JSON.parse(localStorage.getItem('likedRecipes') || '[]');
+                const updatedRecipes = likedRecipes.filter(recipe => 
+                    recipe.title.trim().toLowerCase() !== recipeTitle.trim().toLowerCase()
+                );
+                localStorage.setItem('likedRecipes', JSON.stringify(updatedRecipes));
+                
+                showToast('Recipe removed from favorites');
+            }
+        }
+
+        // Set active menu item
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set active menu item based on current page
+            const currentPath = window.location.pathname;
+            const menuItems = document.querySelectorAll('.menu-item');
+            
+            menuItems.forEach(item => {
+                if (item.getAttribute('href') === currentPath) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Expand submenus that contain active items
+            const activeItem = document.querySelector('.menu-item.active');
+            if (activeItem) {
+                const submenu = activeItem.closest('.submenu');
+                if (submenu) {
+                    submenu.classList.remove('max-h-0');
+                    submenu.classList.add('max-h-96');
+                    const title = submenu.previousElementSibling;
+                    if (title) {
+                        title.classList.add('expanded');
+                        const arrow = title.querySelector('.arrow');
+                        arrow.style.transform = 'rotate(180deg)';
+                    }
+                }
+            }
+
+            // Check if we have recipes to show (after form submission)
+            {% if recipe_list_to_return %}
+                document.getElementById('screen1').classList.remove('active');
+                document.getElementById('screen2').classList.add('active');
+                document.getElementById('screen2').classList.add('slide-in-right');
+                
+                // Check if recipes are already liked
+                const likedRecipes = JSON.parse(localStorage.getItem('likedRecipes') || '[]');
+                
+                // Check main recipes
+                {% for x in recipe_list_to_return %}
+                    const recipeTitle{{ loop.index }} = '{{ x[0] }}';
+                    const isLiked{{ loop.index }} = likedRecipes.some(recipe => 
+                        recipe.title.trim().toLowerCase() === recipeTitle{{ loop.index }}.trim().toLowerCase()
+                    );
+                    
+                    if (isLiked{{ loop.index }}) {
+                        const likeBtn = document.getElementById(`likeBtn-{{ loop.index }}`);
+                        if (likeBtn) {
+                            likeBtn.classList.add('liked');
+                            likeBtn.innerHTML = '<i class="fas fa-heart"></i> Liked';
+                        }
+                    }
+                {% endfor %}
+                
+                // Check extra recipes
+                {% if similar_recipe_list %}
+                    {% for x in similar_recipe_list %}
+                        const extraRecipeTitle{{ loop.index }} = '{{ x[0] }}';
+                        const isExtraLiked{{ loop.index }} = likedRecipes.some(recipe => 
+                            recipe.title.trim().toLowerCase() === extraRecipeTitle{{ loop.index }}.trim().toLowerCase()
+                        );
+                        
+                        if (isExtraLiked{{ loop.index }}) {
+                            const likeBtn = document.getElementById(`likeBtn-extra-{{ loop.index }}`);
+                            if (likeBtn) {
+                                likeBtn.classList.add('liked');
+                                likeBtn.innerHTML = '<i class="fas fa-heart"></i> Liked';
+                            }
+                        }
+                    {% endfor %}
+                {% endif %}
+            {% endif %}
+        });
+
+        // PhotoChef Chat UI Logic
+        const previewSection = document.getElementById('previewSection');
+        const generateBtn = document.getElementById('generateBtn');
+        const previewImage = document.getElementById('up-image');
+
+        function triggerFileUpload(inputId) {
+            document.getElementById(inputId).click();
+        }
+
+        function handleImageUpload(file) {
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    // Show preview section
+                    previewSection.style.display = 'block';
+                    previewImage.src = e.target.result;
+                    
+                    // Show the generate button
+                    generateBtn.style.display = 'block';
+                    
+                    // Auto-submit the form after a short delay
+                    setTimeout(() => {
+                        document.getElementById('submitBtn').click();
+                    }, 1000);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function changeImage() {
+            // Reset to initial state
+            previewSection.style.display = 'none';
+            generateBtn.style.display = 'none';
+            
+            // Clear the file inputs
+            document.getElementById('id_image').value = '';
+            document.getElementById('cap_image').value = '';
+        }
+
+        // Form submission with loading overlay
+        document.getElementById('photoForm').addEventListener('submit', function(e) {
+            // Show loading overlay
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            loadingOverlay.classList.add('active');
+            
+            // Start progress bar animation
+            setTimeout(() => {
+                const progressBar = document.querySelector('.progress-bar');
+                progressBar.classList.add('active');
+            }, 100);
+        });
+
+        // Generate new recipe button
+        document.getElementById('generateNewRecipe')?.addEventListener('click', function() {
+            document.getElementById('screen2').classList.remove('active');
+            document.getElementById('screen1').classList.add('active');
+            document.getElementById('screen1').classList.add('fade-in');
+            
+            // Reset progress bar
+            const progressBar = document.querySelector('.progress-bar');
+            progressBar.classList.remove('active');
+            // Force reflow to reset animation
+            void progressBar.offsetWidth;
+            
+            // Hide loading overlay if visible
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            loadingOverlay.classList.remove('active');
+            
+            // Reset form
+            changeImage();
+        });
+
+        // Add hover effects to menu items
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                if (!this.classList.contains('active')) {
+                    this.style.transform = 'translateX(4px)';
+                }
+            });
+            
+            item.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateX(0)';
+            });
+        });
+
+        // Original RecipeLens functions
+        function display_more() {
+            var x = document.getElementById('extra_results');
+            if (x.style.display === "none") {
+                x.style.display = "block";
+            } else {
+                x.style.display = "none";
+            }
+        }
+
+        function load_demo_image(image_link) {
+            var frm = document.getElementById('up-image');
+            frm.src = image_link;
+            frm.style.display = 'block';
+        }
+
+        // Debug function to check localStorage
+        window.debugLikedRecipes = function() {
+            const recipes = JSON.parse(localStorage.getItem('likedRecipes') || '[]');
+            console.log('Debug - All liked recipes:', recipes);
+            alert('Liked recipes: ' + JSON.stringify(recipes, null, 2));
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Suggested Recipes - RecipeAI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+  <style>
+    :root {
+      --primary: #48bb78;
+      --primary-light: #c6f6d5;
+      --primary-dark: #38a169;
+      --secondary: #667eea;
+      --dark: #2d3748;
+      --gray: #718096;
+      --light-gray: #e2e8f0;
+      --lighter-gray: #f7fafc;
+      --white: #ffffff;
+      --success-bg: #f0fff4;
+      --border-color: #e2e8f0;
+      --shadow-light: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow-medium: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --shadow-large: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      color: var(--dark);
+      padding: 30px 20px;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+    }
+
+    /* Header */
+    .header { 
+      text-align: center; 
+      margin-bottom: 50px; 
+      position: relative;
+    }
+
+    .logo {
+      font-size: 2.5rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--dark);
+      padding: 15px 30px;
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: var(--shadow-medium);
+      margin-bottom: 15px;
+      transition: all 0.3s ease;
+      border: 1px solid var(--border-color);
+    }
+
+    .logo:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-large);
+    }
+
+    .logo i { 
+      color: var(--primary);
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle { 
+      color: var(--primary-dark); 
+      margin-top: 8px; 
+      font-weight: 600;
+      font-size: 1.2rem;
+      letter-spacing: -0.2px;
+    }
+
+    /* Progress Section */
+    .progress-section {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 25px;
+      margin-bottom: 30px;
+      box-shadow: var(--shadow-medium);
+      border: 1px solid var(--border-color);
+      transition: all 0.3s ease;
+    }
+
+    .progress-section:hover {
+      box-shadow: var(--shadow-large);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .progress-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-title::before {
+      content: '📅';
+      font-size: 1.2rem;
+    }
+
+    .progress-info {
+      font-size: 1rem;
+      color: var(--gray);
+      font-weight: 500;
+      background: var(--lighter-gray);
+      padding: 8px 16px;
+      border-radius: 12px;
+    }
+
+    .progress-container {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+      position: relative;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+      animation: shimmer 1.5s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* Recipe Table */
+    .recipe-table-container {
+      background: var(--white);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-medium);
+      border: 1px solid var(--border-color);
+      margin-bottom: 40px;
+      transition: all 0.3s ease;
+    }
+
+    .recipe-table-container:hover {
+      box-shadow: var(--shadow-large);
+    }
+
+    .recipe-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .recipe-table th {
+      background: linear-gradient(135deg, var(--lighter-gray), #f1f5f9);
+      padding: 20px 24px;
+      text-align: left;
+      font-weight: 700;
+      color: var(--dark);
+      font-size: 0.95rem;
+      border-bottom: 2px solid var(--border-color);
+      letter-spacing: -0.2px;
+    }
+
+    .recipe-table th:first-child {
+      border-radius: 16px 0 0 0;
+    }
+
+    .recipe-table th:last-child {
+      border-radius: 0 16px 0 0;
+    }
+
+    .recipe-table td {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+      transition: all 0.2s ease;
+    }
+
+    .recipe-row {
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .recipe-row::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 4px;
+      background: var(--primary);
+      transform: scaleY(0);
+      transition: transform 0.3s ease;
+    }
+
+    .recipe-row:hover {
+      background-color: var(--lighter-gray);
+      transform: translateX(4px);
+    }
+
+    .recipe-row:hover::before {
+      transform: scaleY(1);
+    }
+
+    .recipe-row.expanded {
+      background-color: var(--lighter-gray);
+    }
+
+    .recipe-row.expanded::before {
+      transform: scaleY(1);
+    }
+
+    .meal-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+    }
+
+    .meal-icon {
+      font-size: 1.4rem;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--lighter-gray);
+      border-radius: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .recipe-row:hover .meal-icon {
+      transform: scale(1.1);
+      background: var(--primary-light);
+    }
+
+    .recipe-name {
+      font-weight: 600;
+      color: var(--dark);
+      font-size: 1.05rem;
+    }
+
+    .status-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-badge {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .status-pending {
+      background: #fffaf0;
+      color: #d69e2e;
+      border: 2px solid #fbd38d;
+    }
+
+    .status-eaten {
+      background: var(--success-bg);
+      color: var(--primary-dark);
+      border: 2px solid var(--primary-light);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .actions-cell {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* Recipe Details */
+    .recipe-details {
+      padding: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      background: var(--white);
+      position: relative;
+    }
+
+    .recipe-row.expanded + .recipe-details {
+      padding: 30px;
+      max-height: 2000px;
+      animation: slideDown 0.5s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+
+    .details-section {
+      margin-bottom: 0;
+    }
+
+    .details-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .details-title i { 
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 8px;
+      border-radius: 10px;
+    }
+
+    .ingredients-list, .steps-list {
+      list-style: none;
+    }
+
+    .ingredient-item, .step-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .ingredient-item:hover, .step-item:hover {
+      background: var(--lighter-gray);
+      padding-left: 10px;
+      border-radius: 8px;
+      transform: translateX(4px);
+    }
+
+    .ingredient-item:last-child, .step-item:last-child {
+      border-bottom: none;
+    }
+
+    .ingredient-item::before {
+      content: '•';
+      color: var(--primary);
+      font-weight: bold;
+      font-size: 1.4rem;
+      margin-top: -2px;
+    }
+
+    .step-number {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: var(--white);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+      box-shadow: var(--shadow-light);
+    }
+
+    .step-text {
+      flex: 1;
+      line-height: 1.6;
+    }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      gap: 15px;
+      margin-top: 25px;
+      padding-top: 25px;
+      border-top: 2px solid var(--border-color);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 24px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn:hover::before {
+      left: 100%;
+    }
+
+    .btn-success { 
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+    }
+
+    .btn-success:hover { 
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(72, 187, 120, 0.4);
+    }
+
+    .btn-warning { 
+      background: linear-gradient(135deg, #f6ad55, #ed8936);
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(246, 173, 85, 0.3);
+    }
+
+    .btn-warning:hover { 
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(246, 173, 85, 0.4);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--secondary), #5a67d8);
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-secondary:hover { 
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-small {
+      padding: 10px 18px;
+      font-size: 0.85rem;
+      border-radius: 10px;
+    }
+
+    /* Navigation Actions */
+    .navigation-actions {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 50px;
+      flex-wrap: wrap;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      margin: 60px 0;
+      color: var(--gray);
+      padding: 60px 20px;
+    }
+
+    .empty-state i {
+      font-size: 4rem;
+      margin-bottom: 25px;
+      color: var(--light-gray);
+      opacity: 0.7;
+    }
+
+    .empty-state h3 {
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    /* Loading Animation */
+    .loading {
+      opacity: 0.8;
+      pointer-events: none;
+      position: relative;
+    }
+
+    .loading::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .loading::before {
+      content: '👨‍🍳';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2rem;
+      z-index: 3;
+      animation: bounce 1s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.1); }
+    }
+
+    @keyframes spin {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* Celebration Animation */
+    @keyframes celebrate {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .celebrate {
+      animation: celebrate 0.6s ease-out;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      body {
+        padding: 20px 15px;
+      }
+      
+      .logo {
+        font-size: 2rem;
+        padding: 12px 20px;
+      }
+      
+      .recipe-table {
+        display: block;
+      }
+      
+      .recipe-table thead {
+        display: none;
+      }
+      
+      .recipe-table tr {
+        display: block;
+        margin-bottom: 20px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow-light);
+      }
+      
+      .recipe-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border-color);
+      }
+      
+      .recipe-table td:before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--gray);
+        margin-right: 10px;
+      }
+      
+      .details-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+      }
+      
+      .navigation-actions {
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+      }
+      
+      .navigation-actions .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .progress-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo"><i class="fas fa-utensils"></i> RecipeAI</div>
+      <h1 class="subtitle">AI Suggested Recipes</h1>
+    </div>
+
+    <!-- Progress Section -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <h2 class="progress-title">Week {{ week }} - Day {{ day }}</h2>
+        <div class="progress-info">
+          {% set total_weeks = timeline.split()[0]|int if timeline else 1 %}
+          {% set total_days = total_weeks * 7 %}
+          {% set current_day_number = (week - 1) * 7 + day %}
+          
+          Day {{ current_day_number }} of {{ total_days }} (Week {{ week }} of {{ total_weeks }})
+        </div>
+      </div>
+      
+      {% set progress_width = (current_day_number / total_days * 100) | round(1) %}
+      <div class="progress-container">
+        <div class="progress-bar" style="width: {{ progress_width }}%"></div>
+      </div>
+    </div>
+
+    <!-- Recipe Table -->
+    <div class="recipe-table-container">
+      <table class="recipe-table">
+        <thead>
+          <tr>
+            <th>Meal</th>
+            <th>Recipe Name</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for meal, recipe in meals.items() %}
+          <!-- Recipe Row -->
+          <tr class="recipe-row" id="recipe-{{ recipe.id }}" onclick="toggleRecipeRow('{{ recipe.id }}')">
+            <td class="meal-cell" data-label="Meal">
+              {% set meal_icon = '🥣' if meal.lower() == 'breakfast' else '🍛' if meal.lower() == 'lunch' else '🍽️' if meal.lower() == 'dinner' else '🍪' %}
+              <span class="meal-icon">{{ meal_icon }}</span>
+              <span>{{ meal.capitalize() }}</span>
+            </td>
+            <td class="recipe-name" data-label="Recipe" id="title-{{ recipe.id }}">
+              {{ recipe.title }}
+            
+              <!-- 🔥 MACROS -->
+              <div style="margin-top:6px; color:#4a5568; font-size:14px;">
+                🔥 {{ recipe.calories }} kcal |
+                🥩 {{ recipe.protein }} g |
+                🍚 {{ recipe.carbs }} g |
+                🧈 {{ recipe.fats }} g
+              </div>
+            </td>
+            
+            <td class="status-cell" data-label="Status">
+              <span class="status-badge {% if recipe.eaten %}status-eaten{% else %}status-pending{% endif %}" id="status-{{ recipe.id }}">
+                {% if recipe.eaten %}Eaten{% else %}Pending{% endif %}
+              </span>
+            </td>
+            <td class="actions-cell" data-label="Actions">
+              {% if not recipe.eaten %}
+              <button type="button" class="btn btn-success btn-small" onclick="markAsEaten('{{ recipe.id }}', event)">
+                <i class="fas fa-check"></i> Mark Eaten
+              </button>
+              {% else %}
+              <button type="button" class="btn btn-success btn-small" disabled>
+                <i class="fas fa-check"></i> Already Eaten
+              </button>
+              {% endif %}
+            </td>
+          </tr>
+          
+          <!-- Recipe Details Row -->
+          <tr class="recipe-details" id="details-{{ recipe.id }}">
+            <td colspan="4">
+              <div class="details-grid">
+                <div class="details-section">
+                  <h4 class="details-title"><i class="fas fa-list-ul"></i> Ingredients</h4>
+                  <ul class="ingredients-list" id="ingredients-{{ recipe.id }}">
+                    {% if recipe.ingredients is string %}
+                      {% for ingredient in recipe.ingredients.split('<br>') %}
+                        {% if ingredient.strip() %}
+                          <li class="ingredient-item">{{ ingredient.replace('• ', '').replace('- ', '') }}</li>
+                        {% endif %}
+                      {% endfor %}
+                    {% else %}
+                      {% for ingredient in recipe.ingredients %}
+                        <li class="ingredient-item">{{ ingredient }}</li>
+                      {% endfor %}
+                    {% endif %}
+                  </ul>
+                </div>
+                
+                <div class="details-section">
+                  <h4 class="details-title"><i class="fas fa-list-ol"></i> Directions</h4>
+                  <ol class="steps-list" id="directions-{{ recipe.id }}">
+                    {% if recipe.directions is string %}
+                      {% for direction in recipe.directions.split('<br>') %}
+                        {% if direction.strip() %}
+                          <li class="step-item">
+                            <div class="step-number">{{ loop.index }}</div>
+                            <div class="step-text">{{ direction.replace('• ', '').replace('- ', '') }}</div>
+                          </li>
+                        {% endif %}
+                      {% endfor %}
+                    {% else %}
+                      {% for direction in recipe.directions %}
+                        <li class="step-item">
+                          <div class="step-number">{{ loop.index }}</div>
+                          <div class="step-text">{{ direction }}</div>
+                        </li>
+                      {% endfor %}
+                    {% endif %}
+                  </ol>
+                </div>
+              </div>
+              
+              <div class="actions">
+                <button type="button" class="btn btn-warning" onclick="regenerateRecipe('{{ recipe.id }}', '{{ meal }}', event)">
+                  <i class="fas fa-sync-alt"></i> Regenerate Recipe
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if not meals %}
+    <div class="empty-state">
+      <i class="fas fa-utensils"></i>
+      <h3>No Recipes Generated Yet</h3>
+      <p>Click below to generate your first day's plan.</p>
+    </div>
+    {% endif %}
+
+    <!-- Navigation Actions -->
+    <div class="navigation-actions">
+      {% if more_days %}
+      <a href="{{ url_for('suggest_recipes', week=next_week, day=next_day) }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-right"></i> Generate Day {{ next_day }}
+      </a>
+      {% else %}
+      <p style="text-align: center; color: var(--gray); margin: 20px 0; font-size: 1.1rem; font-weight: 600;">
+        🎉 You've completed your {{ timeline or "meal plan" }}!
+      </p>
+      {% endif %}
+
+      <a href="{{ url_for('plan_summary') }}" class="btn btn-success">
+        <i class="fas fa-arrow-left"></i> Back to Plan Summary
+      </a>
+      <a href="{{ url_for('home') }}" class="btn btn-warning">
+        <i class="fas fa-home"></i> Home
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Toggle recipe row expansion
+    function toggleRecipeRow(recipeId) {
+      const row = document.getElementById(`recipe-${recipeId}`);
+      const details = document.getElementById(`details-${recipeId}`);
+      
+      // Close all other expanded rows
+      document.querySelectorAll('.recipe-row.expanded').forEach(expandedRow => {
+        if (expandedRow.id !== `recipe-${recipeId}`) {
+          expandedRow.classList.remove('expanded');
+          const otherDetails = document.getElementById(`details-${expandedRow.id.split('-')[1]}`);
+          if (otherDetails) {
+            otherDetails.style.maxHeight = '0';
+            otherDetails.style.padding = '0';
+          }
+        }
+      });
+      
+      // Toggle current row
+      row.classList.toggle('expanded');
+      
+      if (row.classList.contains('expanded')) {
+        details.style.maxHeight = '2000px';
+        details.style.padding = '30px';
+      } else {
+        details.style.maxHeight = '0';
+        details.style.padding = '0';
+      }
+    }
+
+    // Mark recipe as eaten with AJAX
+    async function markAsEaten(recipeId, event) {
+      event.stopPropagation();
+      
+      const button = event.target;
+      const row = document.getElementById(`recipe-${recipeId}`);
+      const statusBadge = document.getElementById(`status-${recipeId}`);
+      
+      // Show loading state
+      button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Marking...';
+      button.disabled = true;
+      
+      try {
+        const response = await fetch(`/mark_eaten/${recipeId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            week: {{ week }},
+            day: {{ day }}
+          })
+        });
+
+        if (response.ok) {
+          // Update UI
+          statusBadge.textContent = 'Eaten';
+          statusBadge.className = 'status-badge status-eaten celebrate';
+          button.innerHTML = '<i class="fas fa-check"></i> Already Eaten';
+          button.disabled = true;
+          
+          // Add celebration effect
+          row.classList.add('celebrate');
+          setTimeout(() => {
+            row.classList.remove('celebrate');
+          }, 600);
+          
+          // Show success message
+          showNotification('🎉 Recipe marked as eaten!', 'success');
+        } else {
+          throw new Error('Failed to mark as eaten');
+        }
+      } catch (error) {
+        console.error('Error marking recipe as eaten:', error);
+        button.innerHTML = '<i class="fas fa-check"></i> Mark Eaten';
+        button.disabled = false;
+        showNotification('❌ Error marking recipe as eaten', 'error');
+      }
+    }
+
+    // Regenerate recipe with AJAX - Fixed version
+    async function regenerateRecipe(recipeId, mealType, event) {
+      event.stopPropagation();
+      
+      const button = event.target;
+      const row = document.getElementById(`recipe-${recipeId}`);
+      const titleElement = document.getElementById(`title-${recipeId}`);
+      const ingredientsElement = document.getElementById(`ingredients-${recipeId}`);
+      const directionsElement = document.getElementById(`directions-${recipeId}`);
+      const statusBadge = document.getElementById(`status-${recipeId}`);
+      const markEatenButton = row.querySelector('.btn-success');
+      
+      // Show loading state on the entire row
+      row.classList.add('loading');
+      button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+      button.disabled = true;
+      
+      try {
+        // Use FormData instead of JSON to match your original form submission
+        const formData = new FormData();
+        formData.append('week', '{{ week }}');
+        formData.append('day', '{{ day }}');
+        formData.append('meal_type', mealType);
+
+        const response = await fetch(`/regenerate_meal/${recipeId}`, {
+          method: 'POST',
+          body: formData
+        });
+
+        if (response.ok) {
+          // If response is HTML (redirect), reload the page to show new recipe
+          const contentType = response.headers.get('content-type');
+          if (contentType && contentType.includes('application/json')) {
+            // Handle JSON response
+            const data = await response.json();
+            updateRecipeUI(recipeId, data, statusBadge, markEatenButton);
+            showNotification('✨ Recipe regenerated successfully!', 'success');
+          } else {
+            // Handle HTML response (redirect) - reload the page
+            showNotification('🔄 Recipe regenerated! Loading new recipe...', 'success');
+            setTimeout(() => {
+              window.location.reload();
+            }, 1500);
+          }
+        } else {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+      } catch (error) {
+        console.error('Error regenerating recipe:', error);
+        showNotification('❌ Error regenerating recipe. Please try again.', 'error');
+      } finally {
+        // Remove loading state
+        row.classList.remove('loading');
+        button.innerHTML = '<i class="fas fa-sync-alt"></i> Regenerate Recipe';
+        button.disabled = false;
+      }
+    }
+
+    // Update recipe UI with new data
+    function updateRecipeUI(recipeId, data, statusBadge, markEatenButton) {
+      const titleElement = document.getElementById(`title-${recipeId}`);
+      const ingredientsElement = document.getElementById(`ingredients-${recipeId}`);
+      const directionsElement = document.getElementById(`directions-${recipeId}`);
+      
+      // Update title with animation
+      if (titleElement && data.title) {
+        titleElement.style.opacity = '0';
+        setTimeout(() => {
+          titleElement.textContent = data.title;
+          titleElement.style.opacity = '1';
+        }, 300);
+      }
+      
+      // Update ingredients
+      if (ingredientsElement && data.ingredients) {
+        ingredientsElement.innerHTML = '';
+        if (Array.isArray(data.ingredients)) {
+          data.ingredients.forEach(ingredient => {
+            const li = document.createElement('li');
+            li.className = 'ingredient-item';
+            li.textContent = ingredient;
+            ingredientsElement.appendChild(li);
+          });
+        } else if (typeof data.ingredients === 'string') {
+          // Handle string format (like your original template)
+          const ingredientsArray = data.ingredients.split('<br>').filter(item => item.trim());
+          ingredientsArray.forEach(ingredient => {
+            const li = document.createElement('li');
+            li.className = 'ingredient-item';
+            li.textContent = ingredient.replace('• ', '').replace('- ', '');
+            ingredientsElement.appendChild(li);
+          });
+        }
+      }
+      
+      // Update directions
+      if (directionsElement && data.directions) {
+        directionsElement.innerHTML = '';
+        if (Array.isArray(data.directions)) {
+          data.directions.forEach((direction, index) => {
+            const li = document.createElement('li');
+            li.className = 'step-item';
+            li.innerHTML = `
+              <div class="step-number">${index + 1}</div>
+              <div class="step-text">${direction}</div>
+            `;
+            directionsElement.appendChild(li);
+          });
+        } else if (typeof data.directions === 'string') {
+          // Handle string format (like your original template)
+          const directionsArray = data.directions.split('<br>').filter(item => item.trim());
+          directionsArray.forEach((direction, index) => {
+            const li = document.createElement('li');
+            li.className = 'step-item';
+            li.innerHTML = `
+              <div class="step-number">${index + 1}</div>
+              <div class="step-text">${direction.replace('• ', '').replace('- ', '')}</div>
+            `;
+            directionsElement.appendChild(li);
+          });
+        }
+      }
+      
+      // Reset eaten status
+      if (statusBadge) {
+        statusBadge.textContent = 'Pending';
+        statusBadge.className = 'status-badge status-pending';
+      }
+      
+      // Re-enable mark eaten button
+      if (markEatenButton) {
+        markEatenButton.innerHTML = '<i class="fas fa-check"></i> Mark Eaten';
+        markEatenButton.disabled = false;
+        markEatenButton.onclick = (e) => markAsEaten(recipeId, e);
+      }
+    }
+
+    // Show notification
+    function showNotification(message, type) {
+      // Remove existing notifications
+      document.querySelectorAll('.custom-notification').forEach(notification => {
+        notification.remove();
+      });
+
+      const notification = document.createElement('div');
+      notification.className = 'custom-notification';
+      notification.style.cssText = `
+        position: fixed;
+        top: 30px;
+        right: 30px;
+        padding: 16px 24px;
+        border-radius: 12px;
+        color: white;
+        font-weight: 600;
+        z-index: 1000;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-large);
+        ${type === 'success' ? 'background: linear-gradient(135deg, var(--primary), var(--primary-dark));' : 'background: linear-gradient(135deg, #e53e3e, #c53030);'}
+        animation: slideInRight 0.5s ease-out;
+      `;
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.style.animation = 'slideOutRight 0.5s ease-in';
+        setTimeout(() => {
+          notification.remove();
+        }, 500);
+      }, 3000);
+    }
+
+    // Add keyframe animations for notifications
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes slideInRight {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+      
+      @keyframes slideOutRight {
+        from {
+          transform: translateX(0);
+          opacity: 1;
+        }
+        to {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Auto-expand first recipe
+    document.addEventListener('DOMContentLoaded', function() {
+      // Expand the first pending recipe
+      const pendingRows = document.querySelectorAll('.status-pending');
+      if (pendingRows.length > 0) {
+        const firstPendingRow = pendingRows[0].closest('.recipe-row');
+        if (firstPendingRow) {
+          const recipeId = firstPendingRow.id.split('-')[1];
+          setTimeout(() => {
+            toggleRecipeRow(recipeId);
+          }, 500);
+        }
+      }
+    });
+  </script>
+</body>
+</html>

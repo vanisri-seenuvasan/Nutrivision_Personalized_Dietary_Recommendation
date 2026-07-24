@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+venv/
+env/
+*.egg-info/
+Foodimg2Ing/utils/encodings.txt
+Foodimg2Ing/utils/enc_names.txt
+Foodimg2Ing/nutrition_pipeline/*.csv

@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Food Tracker | RecipeAI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --secondary: #3b82f6;
+      --background: #f8fafc;
+      --card-bg: #ffffff;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+    
+    body {
+      background-color: var(--background);
+      font-family: 'Inter', sans-serif;
+      color: var(--text-primary);
+      padding-bottom: 6rem;
+    }
+    
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+      margin-bottom: 1rem;
+    }
+    
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(0, 0, 0, 0.08);
+    }
+    
+    .add-btn {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border-radius: 12px;
+      width: 2.5rem;
+      height: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+    }
+    
+    .add-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+    }
+    
+    .calorie-badge {
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      color: var(--secondary);
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+    
+    .meal-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .meal-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.25rem;
+    }
+    
+    .nutrition-bar {
+      height: 6px;
+      border-radius: 3px;
+      background-color: #e2e8f0;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+    
+    .nutrition-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width 0.5s ease;
+    }
+    
+    .food-item {
+      padding: 0.75rem;
+      border-radius: 10px;
+      background-color: #f8fafc;
+      border-left: 4px solid var(--primary);
+      margin-bottom: 0.5rem;
+    }
+    
+    .food-item:hover {
+      background-color: #f1f5f9;
+    }
+    
+    .popup-enter {
+      animation: popupEnter 0.3s ease-out forwards;
+    }
+    
+    @keyframes popupEnter {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    .date-picker {
+      background: linear-gradient(135deg, var(--card-bg), #f8fafc);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.5rem 1rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    
+    .stat-card {
+      background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .search-result-item {
+      padding: 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+    
+    .search-result-item:hover {
+      background-color: #f0f9ff;
+      border-color: var(--secondary);
+      transform: translateX(4px);
+    }
+    
+    .nutrient-tag {
+      display: inline-block;
+      background: #f1f5f9;
+      color: var(--text-secondary);
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      margin-right: 0.25rem;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-secondary);
+    }
+    
+    .empty-state i {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      color: #cbd5e1;
+    }
+    
+    /* Emoji Progress Indicator Styles */
+    .emoji-progress-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      gap: 0.75rem;
+    }
+    
+    .emoji-progress-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .emoji-display {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      transition: all 0.5s ease;
+      background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      z-index: 2;
+      position: relative;
+    }
+    
+    .emoji-progress-ring {
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: conic-gradient(
+        #10b981 0deg,
+        #3b82f6 90deg,
+        #f59e0b 180deg,
+        #ef4444 270deg,
+        #10b981 360deg
+      );
+      z-index: 1;
+      opacity: 0.3;
+    }
+    
+    .emoji-message {
+      text-align: center;
+      padding: 0.5rem 1rem;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+      transition: all 0.3s ease;
+      opacity: 0;
+      transform: translateY(10px);
+      max-width: 250px;
+    }
+    
+    .emoji-message.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .emoji-message.success {
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    
+    .emoji-message.info {
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+    
+    .emoji-message.warning {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+    
+    .emoji-message.danger {
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+    
+    .emoji-message.excellent {
+      background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+      color: #5b21b6;
+      border: 1px solid #ddd6fe;
+      animation: pulse 2s infinite;
+    }
+    
+    .emoji-sparkle {
+      position: absolute;
+      font-size: 1rem;
+      opacity: 0;
+      z-index: 3;
+    }
+    
+    @keyframes sparkle {
+      0%, 100% {
+        opacity: 0;
+        transform: scale(0.5) rotate(0deg);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1) rotate(180deg);
+      }
+    }
+    
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4);
+      }
+      50% {
+        box-shadow: 0 0 0 10px rgba(139, 92, 246, 0);
+      }
+    }
+    
+    @keyframes bounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+    
+    .bounce-animation {
+      animation: bounce 0.5s ease infinite;
+    }
+    
+    .shake-animation {
+      animation: shake 0.5s ease;
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    
+    /* Color classes for emoji background */
+    .emoji-bg-blue {
+      background: linear-gradient(135deg, #60a5fa, #3b82f6);
+      color: white;
+    }
+    
+    .emoji-bg-green {
+      background: linear-gradient(135deg, #34d399, #10b981);
+      color: white;
+    }
+    
+    .emoji-bg-yellow {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: white;
+    }
+    
+    .emoji-bg-red {
+      background: linear-gradient(135deg, #f87171, #ef4444);
+      color: white;
+    }
+    
+    .emoji-bg-purple {
+      background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+      color: white;
+      animation: glow 2s infinite;
+    }
+    
+    @keyframes glow {
+      0%, 100% {
+        box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+      }
+      50% {
+        box-shadow: 0 0 20px rgba(139, 92, 246, 0.8);
+      }
+    }
+    
+    .progress-dots {
+      display: flex;
+      gap: 0.25rem;
+      margin-top: 0.5rem;
+    }
+    
+    .progress-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #e2e8f0;
+      transition: all 0.3s ease;
+    }
+    
+    .progress-dot.active {
+      background-color: #10b981;
+      transform: scale(1.2);
+    }
+  </style>
+</head>
+
+<body class="max-w-2xl mx-auto px-4">
+  <!-- Header -->
+  <header class="py-6">
+    <div class="flex justify-between items-center mb-4">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-800">Food Tracker</h1>
+        <p class="text-gray-500">Track your daily nutrition intake</p>
+      </div>
+      <div class="w-10 h-10 rounded-full bg-gradient-to-r from-emerald-500 to-blue-500 flex items-center justify-center text-white font-bold">
+        R
+      </div>
+    </div>
+    
+    <!-- Date & Summary -->
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
+      <div class="flex items-center gap-3">
+        <i class="fas fa-calendar-alt text-emerald-500"></i>
+        <input id="datePicker" type="date" class="date-picker">
+      </div>
+      
+      <div class="flex items-center gap-4">
+        <div class="stat-card">
+          <div class="stat-value" id="calorieConsumed">--</div>
+          <div class="stat-label">Consumed</div>
+        </div>
+        <div class="text-gray-400">
+          <i class="fas fa-arrow-right"></i>
+        </div>
+        <div class="stat-card bg-gradient-to-r from-emerald-50 to-blue-50 border-emerald-100">
+          <div class="stat-value text-emerald-700" id="calorieTarget">--</div>
+          <div class="stat-label text-emerald-600">Target</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Emoji Progress Indicator -->
+    <div class="emoji-progress-container">
+      <div class="emoji-progress-wrapper">
+        <div class="emoji-progress-ring"></div>
+        <div id="emojiDisplay" class="emoji-display emoji-bg-blue">
+          😊
+        </div>
+      </div>
+      <div id="emojiMessage" class="emoji-message">
+        <!-- Message will appear here -->
+      </div>
+      <div class="progress-dots">
+        <div class="progress-dot active" id="dot1"></div>
+        <div class="progress-dot" id="dot2"></div>
+        <div class="progress-dot" id="dot3"></div>
+        <div class="progress-dot" id="dot4"></div>
+        <div class="progress-dot" id="dot5"></div>
+      </div>
+    </div>
+    
+    <!-- Progress Bar -->
+    <div class="mb-8">
+      <div class="flex justify-between items-center mb-2">
+        <span class="font-medium">Daily Progress</span>
+        <span class="text-sm font-semibold text-emerald-600" id="caloriePercentage">0%</span>
+      </div>
+      <div class="nutrition-bar">
+        <div id="calorieProgress" class="nutrition-fill" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Meals -->
+  <div id="meals" class="space-y-4">
+    <!-- Breakfast -->
+    <div class="card">
+      <div class="flex justify-between items-center mb-3">
+        <div class="meal-header">
+          <div class="meal-icon" style="background: linear-gradient(135deg, #f59e0b, #f97316);">
+            <i class="fas fa-egg"></i>
+          </div>
+          <div>
+            <span class="font-bold text-lg">Breakfast</span>
+            <p class="text-gray-500 text-sm">Start your day right</p>
+          </div>
+        </div>
+        <button class="add-btn" onclick="openSearch('Breakfast')">
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+      
+      <div class="flex justify-between items-center mb-3">
+        <div class="calorie-badge" id="Breakfast-cal">0 Cal</div>
+        <div class="text-sm text-gray-500" id="Breakfast-count">0 items</div>
+      </div>
+      
+      <div id="Breakfast-items" class="mt-2">
+        <div class="empty-state">
+          <i class="fas fa-coffee"></i>
+          <p>No foods added yet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Morning Snack -->
+    <div class="card">
+      <div class="flex justify-between items-center mb-3">
+        <div class="meal-header">
+          <div class="meal-icon" style="background: linear-gradient(135deg, #84cc16, #16a34a);">
+            <i class="fas fa-apple-alt"></i>
+          </div>
+          <div>
+            <span class="font-bold text-lg">Morning Snack</span>
+            <p class="text-gray-500 text-sm">Keep energy levels up</p>
+          </div>
+        </div>
+        <button class="add-btn" onclick="openSearch('Morning Snack')">
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+      
+      <div class="flex justify-between items-center mb-3">
+        <div class="calorie-badge" id="Morning Snack-cal">0 Cal</div>
+        <div class="text-sm text-gray-500" id="Morning Snack-count">0 items</div>
+      </div>
+      
+      <div id="Morning Snack-items" class="mt-2">
+        <div class="empty-state">
+          <i class="fas fa-seedling"></i>
+          <p>No foods added yet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lunch -->
+    <div class="card">
+      <div class="flex justify-between items-center mb-3">
+        <div class="meal-header">
+          <div class="meal-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+            <i class="fas fa-utensils"></i>
+          </div>
+          <div>
+            <span class="font-bold text-lg">Lunch</span>
+            <p class="text-gray-500 text-sm">Main meal of the day</p>
+          </div>
+        </div>
+        <button class="add-btn" onclick="openSearch('Lunch')">
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+      
+      <div class="flex justify-between items-center mb-3">
+        <div class="calorie-badge" id="Lunch-cal">0 Cal</div>
+        <div class="text-sm text-gray-500" id="Lunch-count">0 items</div>
+      </div>
+      
+      <div id="Lunch-items" class="mt-2">
+        <div class="empty-state">
+          <i class="fas fa-drumstick-bite"></i>
+          <p>No foods added yet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Evening Snack -->
+    <div class="card">
+      <div class="flex justify-between items-center mb-3">
+        <div class="meal-header">
+          <div class="meal-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+            <i class="fas fa-cookie-bite"></i>
+          </div>
+          <div>
+            <span class="font-bold text-lg">Evening Snack</span>
+            <p class="text-gray-500 text-sm">Afternoon energy boost</p>
+          </div>
+        </div>
+        <button class="add-btn" onclick="openSearch('Evening Snack')">
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+      
+      <div class="flex justify-between items-center mb-3">
+        <div class="calorie-badge" id="Evening Snack-cal">0 Cal</div>
+        <div class="text-sm text-gray-500" id="Evening Snack-count">0 items</div>
+      </div>
+      
+      <div id="Evening Snack-items" class="mt-2">
+        <div class="empty-state">
+          <i class="fas fa-mug-hot"></i>
+          <p>No foods added yet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dinner -->
+    <div class="card">
+      <div class="flex justify-between items-center mb-3">
+        <div class="meal-header">
+          <div class="meal-icon" style="background: linear-gradient(135deg, #0ea5e9, #0369a1);">
+            <i class="fas fa-moon"></i>
+          </div>
+          <div>
+            <span class="font-bold text-lg">Dinner</span>
+            <p class="text-gray-500 text-sm">Light and nutritious</p>
+          </div>
+        </div>
+        <button class="add-btn" onclick="openSearch('Dinner')">
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+      
+      <div class="flex justify-between items-center mb-3">
+        <div class="calorie-badge" id="Dinner-cal">0 Cal</div>
+        <div class="text-sm text-gray-500" id="Dinner-count">0 items</div>
+      </div>
+      
+      <div id="Dinner-items" class="mt-2">
+        <div class="empty-state">
+          <i class="fas fa-pizza-slice"></i>
+          <p>No foods added yet</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Popup -->
+  <div id="searchPopup" class="fixed inset-0 bg-black bg-opacity-50 hidden justify-center items-center z-50 p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl overflow-hidden shadow-2xl max-h-[85vh] flex flex-col popup-enter">
+      <div class="p-6 border-b">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-bold text-gray-800">Add Food to <span id="activeMealName" class="text-emerald-600">Meal</span></h2>
+          <button onclick="closeSearch()" class="text-gray-400 hover:text-gray-600">
+            <i class="fas fa-times text-xl"></i>
+          </button>
+        </div>
+        <div class="relative">
+          <div class="absolute left-3 top-3 text-gray-400">
+            <i class="fas fa-search"></i>
+          </div>
+          <input id="searchInput" type="text" placeholder="Search for dosa, idli, rice, chicken..." 
+                 class="w-full border border-gray-300 rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent" />
+        </div>
+      </div>
+      
+      <div id="results" class="flex-1 overflow-y-auto p-4 space-y-3">
+        <div class="text-center text-gray-500 py-8">
+          <i class="fas fa-search fa-2x mb-3 opacity-30"></i>
+          <p>Type to search for foods</p>
+        </div>
+      </div>
+      
+      <div class="p-4 border-t bg-gray-50">
+        <button onclick="closeSearch()" class="w-full bg-gray-200 text-gray-800 py-3 rounded-xl font-semibold hover:bg-gray-300 transition">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Food Detail Popup -->
+  <div id="foodDetailCard" class="fixed inset-0 bg-black bg-opacity-50 hidden justify-center items-center z-50 p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col popup-enter">
+      <div id="foodImage" class="h-48 bg-gradient-to-r from-gray-100 to-gray-200 flex items-center justify-center overflow-hidden relative">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+        <img src="" alt="food" class="w-full h-full object-cover" />
+        <button onclick="closeFoodDetail()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/80 flex items-center justify-center text-gray-800 hover:bg-white">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      
+      <div class="p-6 flex-1 overflow-y-auto">
+        <h2 id="foodName" class="text-2xl font-bold text-gray-800 mb-2">Food Name</h2>
+        <div class="flex items-center gap-2 mb-6">
+          <span class="text-emerald-600 font-semibold text-lg" id="foodCalories">-- Cal</span>
+          <span class="text-gray-400">•</span>
+          <div class="flex gap-1">
+            <span class="nutrient-tag" id="proteinTag">--g protein</span>
+            <span class="nutrient-tag" id="carbTag">--g carbs</span>
+            <span class="nutrient-tag" id="fatTag">--g fat</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Quantity</label>
+            <div class="relative">
+              <select id="quantitySelect" class="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent appearance-none">
+                <option value="1">1 serving</option>
+                <option value="0.5">0.5 serving</option>
+                <option value="2">2 servings</option>
+                <option value="3">3 servings</option>
+              </select>
+              <div class="absolute right-3 top-3 text-gray-500">
+                <i class="fas fa-chevron-down"></i>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Measure</label>
+            <div class="relative">
+              <select id="measureSelect" class="w-full border border-gray-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent appearance-none">
+                <option value="medium">medium</option>
+                <option value="small">small</option>
+                <option value="large">large</option>
+                <option value="cup">cup</option>
+                <option value="bowl">bowl</option>
+              </select>
+              <div class="absolute right-3 top-3 text-gray-500">
+                <i class="fas fa-chevron-down"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gray-50 p-5 rounded-xl mb-6">
+          <h3 class="font-semibold text-gray-800 mb-4">Nutrition Facts</h3>
+          <div class="space-y-3">
+            <div class="flex justify-between items-center">
+              <span class="text-gray-600">Calories</span>
+              <span id="detailCalories" class="font-bold text-lg text-gray-800">-- Cal</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="flex justify-between">
+                <span class="text-gray-600">Protein</span>
+                <span id="proteinVal" class="font-semibold">-- g</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Fat</span>
+                <span id="fatVal" class="font-semibold">-- g</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Carbs</span>
+                <span id="carbVal" class="font-semibold">-- g</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Fiber</span>
+                <span id="fiberVal" class="font-semibold">-- g</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button id="addFoodBtn" class="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 text-white py-4 rounded-xl font-bold text-lg hover:from-emerald-600 hover:to-emerald-700 transition-all shadow-lg shadow-emerald-200 mb-3">
+          <i class="fas fa-plus mr-2"></i> Add to Meal
+        </button>
+        <button onclick="closeFoodDetail()" class="w-full bg-gray-100 text-gray-800 py-3 rounded-xl font-semibold hover:bg-gray-200 transition">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let activeMeal = null;
+    const searchPopup = document.getElementById('searchPopup');
+    const results = document.getElementById('results');
+    const searchInput = document.getElementById('searchInput');
+    const foodDetailCard = document.getElementById('foodDetailCard');
+
+    // Emoji and progress update function
+    function updateEmojiProgress(percentage, consumed, target) {
+      const emojiDisplay = document.getElementById('emojiDisplay');
+      const emojiMessage = document.getElementById('emojiMessage');
+      
+      // Clear previous message and animations
+      emojiMessage.classList.remove('show', 'success', 'info', 'warning', 'danger', 'excellent');
+      emojiDisplay.classList.remove('bounce-animation', 'shake-animation');
+      
+      // Update progress dots
+      updateProgressDots(percentage);
+      
+      // Calculate remaining calories for 20% less filling message
+      const remainingCalories = target - consumed;
+      const twentyPercentTarget = target * 0.2;
+      
+      // Default values
+      let emoji = '😊';
+      let bgClass = 'emoji-bg-blue';
+      let message = '';
+      let messageClass = 'info';
+      let showMessage = false;
+      let animation = '';
+      
+      if (percentage === 0) {
+        emoji = '😴';
+        bgClass = 'emoji-bg-blue';
+        message = 'Time to start eating!';
+        messageClass = 'info';
+        showMessage = true;
+      } 
+      else if (percentage < 20) {
+        emoji = '😋';
+        bgClass = 'emoji-bg-blue';
+      } 
+      else if (percentage < 40) {
+        emoji = '😊';
+        bgClass = 'emoji-bg-blue';
+        // Check for 20% less filling (when remaining calories are more than 20% of target)
+        if (remainingCalories > twentyPercentTarget && consumed > 0) {
+          messageClass = 'info';
+          showMessage = true;
+          animation = 'bounce-animation';
+        }
+      } 
+      else if (percentage < 60) {
+        emoji = '😄';
+        bgClass = 'emoji-bg-green';
+        // Check for 20% less filling
+        if (remainingCalories > twentyPercentTarget && consumed > 0) {
+          messageClass = 'info';
+          showMessage = true;
+          animation = 'bounce-animation';
+        }
+      } 
+      else if (percentage < 80) {
+        emoji = '🤩';
+        bgClass = 'emoji-bg-green';
+        // Check for 20% less filling
+        if (remainingCalories > twentyPercentTarget && consumed > 0) {
+          showMessage = true;
+          animation = 'bounce-animation';
+        } else {
+          message = 'Great progress!';
+          messageClass = 'success';
+          showMessage = true;
+        }
+      } 
+      else if (percentage < 90) {
+        emoji = '😎';
+        bgClass = 'emoji-bg-yellow';
+        // Check for 20% less filling
+        if (remainingCalories > twentyPercentTarget && consumed > 0) {
+          messageClass = 'warning';
+          showMessage = true;
+          animation = 'shake-animation';
+        } else {
+          messageClass = 'warning';
+          showMessage = true;
+        }
+      } 
+      else if (percentage < 100) {
+        emoji = '🥳';
+        bgClass = 'emoji-bg-yellow';
+        message = 'Almost at your target!';
+        messageClass = 'warning';
+        showMessage = true;
+        animation = 'shake-animation';
+      } 
+      else if (percentage === 100) {
+        emoji = '🎉';
+        bgClass = 'emoji-bg-green';
+        message = 'Perfect! Target reached! 🎯';
+        messageClass = 'success';
+        showMessage = true;
+        animation = 'bounce-animation';
+      } 
+      else if (percentage > 100 && percentage <= 120) {
+        emoji = '😅';
+        bgClass = 'emoji-bg-red';
+        message = 'Slightly over target';
+        messageClass = 'danger';
+        showMessage = true;
+      } 
+      else if (percentage > 120) {
+        emoji = '😱';
+        bgClass = 'emoji-bg-red';
+        message = 'Way over target!';
+        messageClass = 'danger';
+        showMessage = true;
+        animation = 'shake-animation';
+      }
+      
+      // Update the emoji display
+      emojiDisplay.className = 'emoji-display ' + bgClass;
+      emojiDisplay.textContent = emoji;
+      
+      // Add animation if specified
+      if (animation) {
+        emojiDisplay.classList.add(animation);
+      }
+      
+      // Add sparkle effects for good/excellent progress (40-100%)
+      if (percentage >= 40 && percentage <= 100) {
+        addSparkleEffects(emojiDisplay, percentage);
+      } else {
+        removeSparkleEffects(emojiDisplay);
+      }
+      
+      // Update message if needed
+      if (showMessage && message) {
+        emojiMessage.textContent = message;
+        emojiMessage.classList.add(messageClass);
+        
+        // Show the message after a small delay
+        setTimeout(() => {
+          emojiMessage.classList.add('show');
+        }, 300);
+      }
+    }
+    
+    function updateProgressDots(percentage) {
+      const dots = document.querySelectorAll('.progress-dot');
+      const activeDots = Math.min(5, Math.ceil(percentage / 20));
+      
+      dots.forEach((dot, index) => {
+        if (index < activeDots) {
+          dot.classList.add('active');
+        } else {
+          dot.classList.remove('active');
+        }
+      });
+    }
+    
+    function addSparkleEffects(container, percentage) {
+      // Remove existing sparkles
+      removeSparkleEffects(container);
+      
+      // Number of sparkles based on percentage
+      const sparkleCount = percentage >= 80 ? 5 : percentage >= 60 ? 4 : percentage >= 40 ? 3 : 2;
+      
+      for (let i = 0; i < sparkleCount; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'emoji-sparkle';
+        sparkle.innerHTML = '✨';
+        sparkle.style.position = 'absolute';
+        
+        // Random position around the emoji
+        const angle = (i / sparkleCount) * Math.PI * 2;
+        const distance = 45;
+        const x = Math.cos(angle) * distance;
+        const y = Math.sin(angle) * distance;
+        
+        sparkle.style.left = `calc(50% + ${x}px)`;
+        sparkle.style.top = `calc(50% + ${y}px)`;
+        sparkle.style.animation = `sparkle ${1 + Math.random()}s ease-out infinite`;
+        sparkle.style.animationDelay = `${i * 0.2}s`;
+        
+        container.appendChild(sparkle);
+      }
+    }
+    
+    function removeSparkleEffects(container) {
+      const sparkles = container.querySelectorAll('.emoji-sparkle');
+      sparkles.forEach(sparkle => sparkle.remove());
+    }
+
+    function openSearch(meal) {
+      activeMeal = meal;
+      document.getElementById('activeMealName').textContent = meal;
+      searchPopup.classList.remove('hidden');
+      searchPopup.classList.add('flex');
+      searchInput.value = '';
+      results.innerHTML = '';
+      searchInput.focus();
+    }
+
+    function closeSearch() {
+      searchPopup.classList.add('hidden');
+      searchPopup.classList.remove('flex');
+    }
+
+    function closeFoodDetail() {
+      foodDetailCard.classList.add('hidden');
+      foodDetailCard.classList.remove('flex');
+    }
+
+    let debounceTimer = null;
+    searchInput.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      const q = searchInput.value.trim();
+      if (q.length < 2) {
+        results.innerHTML = '<div class="text-center text-gray-500 py-8"><i class="fas fa-search fa-2x mb-3 opacity-30"></i><p>Type to search for foods</p></div>';
+        return;
+      }
+      debounceTimer = setTimeout(() => searchFood(q), 300);
+    });
+
+    async function searchFood(query) {
+      try {
+        const res = await fetch(`/api/search_food?q=${encodeURIComponent(query)}`);
+        if (!res.ok) throw new Error("Search failed");
+        const foods = await res.json();
+        displayResults(foods);
+      } catch (error) {
+        results.innerHTML = `<div class="text-red-500 p-4 text-center"><i class="fas fa-exclamation-triangle mr-2"></i>Error loading food</div>`;
+      }
+    }
+
+    function displayResults(foods) {
+  results.innerHTML = '';
+  if (!foods.length) {
+    results.innerHTML = `
+      <div class="text-center text-gray-500 py-8">
+        <i class="fas fa-inbox fa-2x mb-3 opacity-30"></i>
+        <p>No results found</p>
+      </div>`;
+    return;
+  }
+
+  foods.forEach(food => {
+    const div = document.createElement('div');
+    div.className = "search-result-item cursor-pointer";
+
+    const imageUrl = food.image_url ||
+      `https://source.unsplash.com/160x160/?food,${food.recipe_name}`;
+
+    div.innerHTML = `
+      <div class="flex gap-3 items-center">
+        <img
+            src="${food.image_url}"
+            class="w-14 h-14 rounded-xl object-cover border"
+            onerror="this.onerror=null; this.src='https://source.unsplash.com/160x160/?food,dosa';"
+            />
+
+        <div class="flex-1">
+          <strong class="text-gray-800 block">${food.recipe_name}</strong>
+          <div class="flex gap-2 mt-1 text-xs text-gray-500">
+            <span class="text-emerald-600 font-semibold">${food.calories || 0} Cal</span>
+            <span>${food.protein || 0}g protein</span>
+          </div>
+        </div>
+        <i class="fas fa-chevron-right text-gray-400"></i>
+      </div>
+    `;
+
+    div.onclick = () => showFoodDetail(food);
+    results.appendChild(div);
+  });
+}
+
+
+function showFoodDetail(food) {
+  const img = document.querySelector('#foodDetailCard img');
+
+  // 🔥 1️⃣ HARD RESET IMAGE (CRITICAL)
+  img.onerror = null;
+  img.src = '';
+  img.removeAttribute('src');
+
+  // 🔥 2️⃣ FORCE BROWSER REPAINT
+  img.offsetHeight;
+
+  // 🔥 3️⃣ SET PRIMARY IMAGE (Spoonacular)
+  img.src = food.image_url;
+
+  // 🔥 4️⃣ GUARANTEED FALLBACK (Unsplash)
+  img.onerror = function () {
+    this.onerror = null; // prevent infinite loop
+    this.src = 'https://source.unsplash.com/800x600/?food,indian';
+  };
+
+  // ===============================
+  // 📄 TEXT CONTENT
+  // ===============================
+  document.getElementById('foodName').textContent = food.recipe_name;
+  document.getElementById('foodCalories').textContent = `${food.calories || 0} Cal`;
+  document.getElementById('detailCalories').textContent = `${food.calories || 0} Cal`;
+
+  document.getElementById('proteinTag').textContent = `${food.protein || 0}g protein`;
+  document.getElementById('carbTag').textContent = `${food.carbs || 0}g carbs`;
+  document.getElementById('fatTag').textContent = `${food.fat || 0}g fat`;
+
+  document.getElementById('proteinVal').textContent = `${food.protein || 0} g`;
+  document.getElementById('fatVal').textContent = `${food.fat || 0} g`;
+  document.getElementById('carbVal').textContent = `${food.carbs || 0} g`;
+  document.getElementById('fiberVal').textContent = `${food.fibre || 0} g`;
+
+  // ===============================
+  // 🖼 SHOW MODAL
+  // ===============================
+  searchPopup.classList.add('hidden');
+  foodDetailCard.classList.remove('hidden');
+  foodDetailCard.classList.add('flex');
+
+  // ===============================
+  // ➕ ADD FOOD HANDLER
+  // ===============================
+  document.getElementById('addFoodBtn').onclick = () => addFood(food);
+}
+
+
+
+    async function addFood(food) {
+      const selectedDate = document.getElementById("datePicker").value;
+      const payload = {
+        food_id: food.id,
+        meal_type: activeMeal,
+        quantity: parseFloat(document.getElementById('quantitySelect').value || 1),
+        log_date: selectedDate
+      };
+
+      try {
+        const res = await fetch('/api/add_food', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await res.json();
+        if (result.success) {
+          closeFoodDetail();
+          fetchNutritionSummary(selectedDate);
+          fetchMealsByDate(selectedDate);
+          // Show success notification
+          showNotification('Food added successfully!', 'success');
+        }
+      } catch (error) {
+        showNotification('Error adding food: ' + error.message, 'error');
+      }
+    }
+
+    // --- Fetch daily calorie summary ---
+    async function fetchNutritionSummary(date) {
+      try {
+        const res = await fetch(`/api/nutrition_summary_by_date?date=${date}`);
+        const data = await res.json();
+        const target = data.target?.calories || 0;
+        const consumed = data.consumed?.calories || 0;
+        
+        document.getElementById("calorieConsumed").textContent = consumed;
+        document.getElementById("calorieTarget").textContent = target;
+        
+        // Update progress bar and percentage
+        const percentage = target > 0 ? Math.min(100, Math.round((consumed / target) * 100)) : 0;
+        document.getElementById("caloriePercentage").textContent = `${percentage}%`;
+        document.getElementById("calorieProgress").style.width = `${percentage}%`;
+        
+        // Update progress bar color based on percentage
+        const progressBar = document.getElementById("calorieProgress");
+        if (percentage < 40) {
+          progressBar.style.background = "linear-gradient(90deg, #60a5fa, #3b82f6)";
+        } else if (percentage < 70) {
+          progressBar.style.background = "linear-gradient(90deg, #34d399, #10b981)";
+        } else if (percentage < 90) {
+          progressBar.style.background = "linear-gradient(90deg, #fbbf24, #f59e0b)";
+        } else {
+          progressBar.style.background = "linear-gradient(90deg, #f87171, #ef4444)";
+        }
+        
+        // Update emoji progress indicator
+        updateEmojiProgress(percentage, consumed, target);
+        
+      } catch (err) {
+        document.getElementById("calorieConsumed").textContent = "--";
+        document.getElementById("calorieTarget").textContent = "--";
+        document.getElementById("caloriePercentage").textContent = "0%";
+        document.getElementById("calorieProgress").style.width = "0%";
+        document.getElementById("calorieProgress").style.background = "linear-gradient(90deg, #60a5fa, #3b82f6)";
+        
+        // Reset emoji to default
+        updateEmojiProgress(0, 0, 0);
+      }
+    }
+
+    // --- Fetch meals by selected date ---
+    async function fetchMealsByDate(date) {
+      try {
+        const res = await fetch(`/api/meals_by_date?date=${date}`);
+        if (!res.ok) throw new Error("Failed to load meals");
+        const data = await res.json();
+
+        const mealTypes = ['Breakfast', 'Morning Snack', 'Lunch', 'Evening Snack', 'Dinner'];
+        mealTypes.forEach(m => {
+          const container = document.getElementById(`${m}-items`);
+          const calEl = document.getElementById(`${m}-cal`);
+          const countEl = document.getElementById(`${m}-count`);
+          
+          // Reset containers
+          if (container) {
+            container.innerHTML = '<div class="empty-state"><i class="fas fa-utensils"></i><p>No foods added yet</p></div>';
+          }
+          if (calEl) calEl.textContent = '0 Cal';
+          if (countEl) countEl.textContent = '0 items';
+        });
+
+        Object.keys(data).forEach(mealType => {
+          const items = data[mealType];
+          const container = document.getElementById(`${mealType}-items`);
+          const calEl = document.getElementById(`${mealType}-cal`);
+          const countEl = document.getElementById(`${mealType}-count`);
+          
+          let subtotal = 0;
+          let itemCount = items.length;
+
+          if (container && itemCount > 0) {
+            container.innerHTML = '';
+            items.forEach(food => {
+              subtotal += food.calories;
+              const div = document.createElement('div');
+              div.className = 'food-item';
+              div.innerHTML = `
+                <div class="flex justify-between items-center">
+                  <span class="font-medium">${food.recipe_name}</span>
+                  <span class="text-emerald-600 font-semibold">${food.calories} Cal</span>
+                </div>
+                <div class="flex gap-2 mt-1 text-xs text-gray-500">
+                  <span>${food.protein || 0}g protein</span>
+                  <span>•</span>
+                  <span>${food.carbs || 0}g carbs</span>
+                  <span>•</span>
+                  <span>${food.fat || 0}g fat</span>
+                </div>
+              `;
+              container.appendChild(div);
+            });
+          }
+          
+          if (calEl) calEl.textContent = `${subtotal} Cal`;
+          if (countEl) countEl.textContent = `${itemCount} item${itemCount !== 1 ? 's' : ''}`;
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Show notification function
+    function showNotification(message, type = 'info') {
+      // Create notification element
+      const notification = document.createElement('div');
+      notification.className = `fixed top-4 right-4 z-50 p-4 rounded-xl shadow-lg text-white font-medium transform transition-all duration-300 ${
+        type === 'success' ? 'bg-emerald-500' : 'bg-red-500'
+      }`;
+      notification.innerHTML = `
+        <div class="flex items-center">
+          <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-3"></i>
+          <span>${message}</span>
+        </div>
+      `;
+      
+      document.body.appendChild(notification);
+      
+      // Remove after 3 seconds
+      setTimeout(() => {
+        notification.style.transform = 'translateX(100%)';
+        notification.style.opacity = '0';
+        setTimeout(() => {
+          document.body.removeChild(notification);
+        }, 300);
+      }, 3000);
+    }
+
+    // --- Page Initialization ---
+    document.addEventListener("DOMContentLoaded", () => {
+      const today = new Date().toISOString().split('T')[0];
+      const datePicker = document.getElementById("datePicker");
+      datePicker.value = today;
+      fetchNutritionSummary(today);
+      fetchMealsByDate(today);
+
+      datePicker.addEventListener("change", (e) => {
+        const selectedDate = e.target.value;
+        fetchNutritionSummary(selectedDate);
+        fetchMealsByDate(selectedDate);
+      });
+    });
+
+    // ---- Midnight reset for Add Food ----
+    function scheduleMidnightResetAddFood() {
+      const now = new Date();
+      const msUntilMidnight =
+        new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() -
+        now.getTime();
+      setTimeout(() => {
+        console.log("🌙 Midnight reached – resetting Add Food tracker");
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById("datePicker").value = today;
+        fetchNutritionSummary(today);
+        fetchMealsByDate(today);
+        scheduleMidnightResetAddFood(); // reschedule for next day
+      }, msUntilMidnight + 2000);
+    }
+    document.addEventListener("DOMContentLoaded", scheduleMidnightResetAddFood);
+  </script>
+</body>
+</html>
