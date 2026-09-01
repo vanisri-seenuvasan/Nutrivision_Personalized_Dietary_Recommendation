@@ -172,41 +172,6 @@ This approach allows the application to recommend visually similar dishes from t
 
 ---
 
-## 🏗️ System Architecture
-
-```text
-                    ┌─────────────────────┐
-                    │      User           │
-                    └──────────┬──────────┘
-                               │
-                               ▼
-                    ┌─────────────────────┐
-                    │  Flask Web Server   │
-                    └──────────┬──────────┘
-                               │
-              ┌────────────────┼────────────────┐
-              │                │                │
-              ▼                ▼                ▼
-        ┌───────────┐    ┌───────────┐    ┌────────────┐
-        │ Recipe    │    │ Nutrition │    │ PhotoChef  │
-        │ Features  │    │ Tracker   │    │ CV Module  │
-        └─────┬─────┘    └─────┬─────┘    └─────┬──────┘
-              │                │                │
-              ▼                ▼                ▼
-        ┌────────────────────────────────────────────┐
-        │              Application Logic              │
-        └─────────────────────┬──────────────────────┘
-                              │
-                 ┌────────────┴────────────┐
-                 │                         │
-                 ▼                         ▼
-          ┌──────────────┐         ┌───────────────┐
-          │    MySQL     │         │ Recipe / ML   │
-          │   Database   │         │    Dataset    │
-          └──────────────┘         └───────────────┘
-```
-
----
 
 ## 🛠️ Tech Stack
 
@@ -214,8 +179,6 @@ This approach allows the application to recommend visually similar dishes from t
 
 * Python
 * Flask
-* Jinja2
-* PyMySQL
 * MySQL
 * python-dotenv
 
@@ -242,22 +205,6 @@ This approach allows the application to recommend visually similar dishes from t
 ### Database
 
 * MySQL
-
----
-
-## 🔐 Authentication
-
-The application includes:
-
-* User registration
-* User login
-* Flask session-based authentication
-* Session expiration
-* Personalized user data
-
-Users can also maintain a collection of their favorite recipes using browser local storage.
-
-> **Note:** Authentication security can be further improved by implementing password hashing and a dedicated authentication library.
 
 ---
 
@@ -317,5 +264,26 @@ Generated meal-plan recipes are persisted so that previously generated recipes c
 The recipe generators use a common conversational interaction pattern instead of traditional large forms, providing a more engaging user experience.
 
 ---
+<img width="1600" height="900" alt="WhatsApp Image 2026-09-01 at 8 58 08 PM" src="https://github.com/user-attachments/assets/5554de23-3639-42b2-8327-8777dc4ebde0" />
 
-This project is developed for **academic and educational purposes**.
+<img width="1600" height="752" alt="WhatsApp Image 2026-09-01 at 8 58 07 PM (1)" src="https://github.com/user-attachments/assets/ee53731b-b234-49c3-bdd0-a0d9e7182392" />
+
+<img width="1600" height="751" alt="WhatsApp Image 2026-09-01 at 8 58 07 PM" src="https://github.com/user-attachments/assets/7b6c87b1-34e8-42dc-878f-e155c10880a2" />
+
+<img width="1600" height="900" alt="WhatsApp Image 2026-09-01 at 8 52 26 PM" src="https://github.com/user-attachments/assets/b17b7dc4-426c-47d7-9cff-32415d66d7c1" />
+
+<img width="1600" height="751" alt="WhatsApp Image 2026-09-01 at 8 52 25 PM" src="https://github.com/user-attachments/assets/f6ee6f9e-03c9-4a47-8a19-ff14aeba50bc" />
+
+<img width="1600" height="752" alt="WhatsApp Image 2026-09-01 at 8 52 23 PM" src="https://github.com/user-attachments/assets/44458e9a-14d5-4334-aaeb-89c496ba9865" />
+
+<img width="1463" height="677" alt="WhatsApp Image 2026-09-01 at 8 52 22 PM" src="https://github.com/user-attachments/assets/a10e341a-5c72-40d5-91f9-9ebc19dec485" />
+
+<img width="1600" height="754" alt="WhatsApp Image 2026-09-01 at 8 52 22 PM (1)" src="https://github.com/user-attachments/assets/57c6185d-24c5-4b80-bc86-c4898e270b97" />
+
+
+
+
+
+
+
+
